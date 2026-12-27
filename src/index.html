@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L'Arbre des Possibles — L'Arbre-Monde 3D</title>
+<!-- build:css -->
+</head>
+<body>
+
+<div id="stage">
+<canvas id="gl"></canvas>
+<div id="vignette"></div>
+<canvas id="grain" width="160" height="90"></canvas>
+<div id="brand" class="card"><h1>L'Arbre des Possibles</h1><p>L'Arbre-Monde</p></div>
+<div id="legend" class="card"></div>
+<nav id="minimap" class="card" aria-label="Biomes"></nav>
+<div id="biome-card" class="card"><span id="bc-num"></span><span id="bc-name"></span><span id="bc-theme"></span><span id="bc-lieu"></span></div>
+<div id="hint">Glisser : tourner · Molette : zoom · Clic : case · ↑↓ : biome</div>
+<div id="controls" class="card">
+<button id="btn-tour">▶ Visite</button>
+<button id="btn-q">Qualité <small id="q-label">Auto</small></button>
+<button id="btn-motion">Réduire les animations</button>
+<a id="btn-style" href="L'Arbre des Possibles - Arbre-Monde 3D cubique.html">Style <small>Organique → Cubique</small></a>
+<button id="btn-fs" aria-label="Plein écran">⛶</button>
+</div>
+<div id="tip"></div>
+<aside id="setup" class="card" aria-label="Mise en place des joueurs"></aside>
+<div id="game-hud" class="card"><div id="chips"></div></div>
+<div id="turn" class="card"><span id="turn-dot"></span><span id="turn-txt"><small>À toi de jouer</small><span id="turn-name"></span><span id="turn-hint"></span></span><button id="btn-roll">Lancer le dé<kbd>Espace</kbd></button></div>
+<div id="toast"></div>
+<div id="bigroll"></div>
+<div id="loader"><h2>L'Arbre des Possibles</h2><p>L'Arbre-Monde pousse…</p></div>
+</div>
+<script>addEventListener('pointerdown',()=>setTimeout(()=>document.getElementById('hint').classList.add('gone'),4000),{once:true});</script>
+<!-- build:js -->
+</body></html>
