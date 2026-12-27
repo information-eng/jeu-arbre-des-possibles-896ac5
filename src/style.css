@@ -187,7 +187,7 @@ body.card-open #minimap,body.card-open #game-hud,body.card-open #controls,body.c
 .hc.win{box-shadow:0 0 0 .6cqh #FFD58A,0 0 9cqh rgba(255,213,138,.85)}
 .hc-float{position:absolute;z-index:6;left:50%;top:38%;transform:translate(-50%,0);background:var(--ink);color:#FFF5A9;font-weight:700;font-size:2.2cqh;padding:1cqh 2.2cqh;border-radius:999px;animation:hcFloat 1.8s ease-out forwards;white-space:nowrap;pointer-events:none}
 .hc-float.soft{color:#DAE0F3}
-@keyframes hcFloat{0%{opacity:0;transform:translate(-50%,2cqh)}15%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-6cqh)}}
+@keyframes hcFloat{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
 .hc-conf{position:absolute;z-index:9;left:50%;top:45%;width:1.3cqh;height:.75cqh;border-radius:2px;animation:hcConf 1.3s cubic-bezier(.2,.7,.3,1) forwards;pointer-events:none}
 @keyframes hcConf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
 @media (prefers-reduced-motion:reduce){.hc.crack{animation:none}}

@@ -171,7 +171,7 @@ function stepHover(){
   hoverI = i; canvas.style.cursor = i>=0 ? 'pointer' : '';
   if (i<0){ tip.classList.remove('show'); return; }
   W.tiles[i].group.scale.setScalar(1.08); const t = W.tiles[i];
-  tip.innerHTML = `<b>Case ${i+1}</b> · ${TS[t.type].label}<small>${BIOMES[t.biome].name} — ${BIOMES[t.biome].theme}</small>`; tip.classList.add('show');
+  tip.innerHTML = `<b>Case ${i+1}</b> · ${TS[t.type].label}<small>${BIOMES[t.biome].name} · ${BIOMES[t.biome].theme}</small>`; tip.classList.add('show');
 }
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea,select')) return; if (e.key==='ArrowUp') { e.preventDefault(); goBiome(Math.min(5, curB+1)); } if (e.key==='ArrowDown') { e.preventDefault(); goBiome(Math.max(0, curB-1)); } if (e.key.toLowerCase()==='v') tour ? stopTour() : startTour(); });
 
@@ -208,7 +208,7 @@ function tick(dt){
   if (renderOverride){ try { renderOverride(dt); } catch (e){ console.error('cinématique', e); renderOverride = null; } } else renderer.render(scene, camera);
 }
 
-await document.fonts.load("900 40px 'Noto Serif KR'"); await document.fonts.load("700 20px 'Noto Sans KR'");
+await document.fonts.load("900 40px 'Noto Serif KR'"); await document.fonts.load("700 20px 'Noto Sans KR'"); await document.fonts.load('700 20px Rubik');
 // style du monde : ?style=cubique dans l'adresse ; le bouton « Style » recharge la page dans l'autre style
 const params = new URLSearchParams(location.search), STYLE = params.get('style') === 'cubique' ? 'cubique' : 'organique';
 { const autre = STYLE === 'cubique' ? 'organique' : 'cubique'; params.set('style', autre); $('#btn-style').href = '?' + params; $('#btn-style small').textContent = STYLE === 'cubique' ? 'Cubique → Organique' : 'Organique → Cubique'; }

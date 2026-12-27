@@ -23,6 +23,7 @@ npm test        # vérifie les règles, les cartes, le bilan et la sauvegarde
 ## Règles du mode seul
 
 - Chaque étage finit par une porte (cases 8, 16, 24, 32, 40 et 48). Le pion s'y arrête toujours, et une porte ouverte le reste.
+- Les Quiz n’ont pas de compte à rebours (il reste à plusieurs).
 - Un Piège fait reculer, mais jamais à l'étage du dessous.
 - Le bilan reprend les réponses du jeune. Il ne donne ni score ni conseil d'orientation.
 

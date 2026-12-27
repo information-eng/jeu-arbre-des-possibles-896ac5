@@ -158,7 +158,7 @@ function createProgression({ stage, onLevel, onBadge }){
     hud.innerHTML = `<div class="pg-row"><div class="pg-who" style="--pc:${p.pawn.color}"><i style="background:${p.pawn.color}"></i><b>${esc(p.name)}</b></div><span class="pg-lv">Niv. ${lv}</span></div>
       <div class="pg-xp"><small><span>${p.xp} XP</span><span>${hi ? hi + ' XP · niv. ' + (lv+1) : 'max'}</span></small><div class="pg-bar"><b></b></div></div>
       <div class="pg-row"><div class="pg-seeds" title="Graines"><span class="pg-seed"></span>${p.seeds}<small>graine${p.seeds>1?'s':''}</small></div><button id="pg-tal" class="${pts>0?'pts':''}">Talents<em>${pts}</em></button></div>
-      <div class="pg-badges">${badgesDe(p).map(b => `<span class="pg-md${p.badges.has(b.id)?' on':''}" style="--bc:${b.col}" title="${esc(b.n)} — ${esc(b.d)}">${b.g}</span>`).join('')}</div>`;
+      <div class="pg-badges">${badgesDe(p).map(b => `<span class="pg-md${p.badges.has(b.id)?' on':''}" style="--bc:${b.col}" title="${esc(b.n)} : ${esc(b.d)}">${b.g}</span>`).join('')}</div>`;
     const bar = hud.querySelector('.pg-bar b'), from = lastWho === p ? lastPct : pct; bar.style.width = from + '%'; void bar.offsetWidth; bar.style.width = pct + '%'; lastPct = pct; lastWho = p;
     hud.querySelector('#pg-tal').onclick = () => open(p, canSpend);
     if (tree.classList.contains('show')) renderTree(p);

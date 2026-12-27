@@ -196,12 +196,27 @@ body.in-game #stage #controls{top:auto}
 #stage .tr-foot{border-color:#315c4d}#stage .tr-bdg div{font-size:14px;color:var(--doux)}#stage .tr-bdg div.on{color:#fff}
 #stage .tr-close{background:var(--soleil);color:var(--encre);border-radius:14px;min-height:52px}#stage .tr-pts b{background:var(--soleil);color:var(--encre)}#stage .tr-pts.zero b{background:#315c4d;color:#fff}
 
-/* cartes du jeu */
-#stage .hc{border-radius:20px;box-shadow:none}#stage .hc-in{background:#fff;border-radius:13px}
-#stage .hc-foil{opacity:.16}#stage .hc-type{font-weight:800}#stage .hc-quote,#stage .hc-vf .hc-opt{font-weight:700}
-#stage .hc-top{letter-spacing:0}#stage .hc-top span:first-child,#stage .hc-pied{display:none}#stage .hc-foot{border:0}
-#stage .hc-opt{background:#e6f0e9}#stage .hc-opt.good{background:#cfe8d8}#stage .hc-opt.bad{background:#f6e0cc}
-#stage .hc-btn{border-radius:14px}#stage .hc-btn.primary{background:var(--nuit);border-color:var(--nuit)}#stage .hc-avis button[aria-pressed=true]{background:var(--nuit);border-color:var(--nuit)}
+/* cartes du jeu : un aplat blanc, un bandeau vert nuit, rien qui brille. Le spectacle reste le monde 3D. */
+#stage .hc{border-radius:20px;box-shadow:none;background:#fff;padding:0}#stage .hc-in{background:#fff;border-radius:20px;height:100%}
+#stage :is(.hc-foil,.hc-shine){display:none}
+#stage .hc-head{background:var(--nuit);color:#fff}#stage .hc-type{font-weight:800}#stage .hc-meta{color:var(--doux);font-weight:500}
+#stage .hc-top{letter-spacing:0;color:var(--doux);font-weight:500}#stage .hc-top span:first-child,#stage .hc-pied{display:none}#stage .hc-foot{border:0}
+#stage .hc-quote,#stage .hc-vf .hc-opt{font-weight:700}#stage :is(.hc-quote,.hc-opt b){color:var(--nuit)}
+#stage .hc-opt{background:#e6f0e9;border-radius:14px}#stage .hc-opt.good{background:#cfe8d8}#stage .hc-opt.bad{background:#f6e0cc}
+#stage .hc-verdict,#stage .hc.win .hc-verdict,#stage .hc.hint .hc-verdict{background:none;border-top:3px solid var(--soleil);border-radius:0;padding:16px 0 0}#stage .hc-verdict b{color:var(--nuit)}
+#stage .hc-note{border:2px solid #6b8a7e;border-radius:14px;background:#fff}#stage .hc.win{box-shadow:0 0 0 6px var(--soleil)}
+#stage .hc-btn{border-radius:14px}#stage .hc-btn.primary{background:var(--nuit);border-color:var(--nuit)}#stage .hc-avis button{border-radius:14px}#stage .hc-avis button[aria-pressed=true]{background:var(--nuit);border-color:var(--nuit)}
+#stage .hc-timer .tb{fill:var(--nuit);stroke:#315c4d}#stage .hc-timer .tf{stroke:var(--soleil)}#stage .hc-timer b{color:#fff}
+#stage .hc-float{background:none;color:var(--soleil);left:auto;right:16px;top:16px;padding:0;font-size:16px}
+@media (min-width:701px) and (min-height:501px){.hc{height:auto;max-height:84cqh;width:60cqh;aspect-ratio:auto;display:flex}.hc-in{width:100%}}
+#stage .hc.hint .hc-crack{opacity:0}
+sup{font-size:.75em;line-height:0;vertical-align:.35em}
+/* rien au clavier ni au lecteur d'écran avant la partie ; cibles et textes au minimum de la charte */
+#game-hud:not(.show),#turn:not(.show),#setup:not(.show){visibility:hidden}
+#stage #controls button{min-width:48px}#stage #btn-roll kbd{font-size:14px;opacity:1}
+#stage :is(.hc-top,.hc-meta,.hc-timer b,.hc-id,.hc-opt,.hc-note,.hc-avis,.hc-partage,.hc-verdict p,.hc-btn){font-size:max(14px,1.9cqh)}
+#stage :is(.cn-kick,.cn-lieu,.cn-who span,.fn-k,.fn-s,.fn-stats span,.fn-pass li,.tr-col>small,.tr-node em,#cine-pop span,#cine-pop small){font-size:max(14px,1.7cqh)}
+
 #finale .fn-k,#stage .cn-kick{letter-spacing:0!important;text-transform:none!important}#finale .fn-t{font-weight:800!important}
 #stage .fn-go{background:var(--soleil)!important;color:var(--encre)!important;border-radius:14px!important;min-height:52px!important}
 #stage .fn-pass li{border-radius:0!important;background:var(--nuit)!important;border:0!important;font-size:15px!important}
@@ -213,15 +228,15 @@ body.in-game #stage #controls{top:auto}
   /* cartes : tailles fixes, lisibles à toute hauteur d'écran */
   .hc{height:auto;max-height:calc(100dvh - 24px);width:min(calc(100vw - 24px),560px);aspect-ratio:auto;display:flex;border-radius:22px;padding:8px}
   .hc-in{height:auto;width:100%;border-radius:15px}
-  .hc-head{padding:14px 16px 12px}.hc-top{font-size:12px;gap:10px;padding-right:48px;letter-spacing:.06em}.hc-type{font-size:34px;margin:4px 0}.hc-meta{font-size:14px}
+  .hc-head{padding:14px 16px 12px}.hc-top{font-size:14px;gap:10px;padding-right:48px;letter-spacing:.06em}.hc-type{font-size:34px;margin:4px 0}.hc-meta{font-size:14px}
   .hc-body{padding:16px;gap:14px}.hc-q{font-size:18px}.hc-quote{font-size:20px}.hc-id{font-size:16px}
-  .hc-opt,.hc-note,.hc-avis,.hc-partage{font-size:16px}.hc-partage{gap:10px}.hc-opt{padding:10px 12px;gap:10px;border:2px solid transparent;border-radius:12px}.hc-opt.good{border-color:#007052}.hc-opt.bad{border-color:#B85F0E}
+  #stage :is(.hc-opt,.hc-note,.hc-avis,.hc-partage,.hc-id,.hc-verdict p,.hc-btn){font-size:16px}.hc-partage{gap:10px}.hc-opt{padding:10px 12px;gap:10px;border:2px solid transparent;border-radius:12px}.hc-opt.good{border-color:#007052}.hc-opt.bad{border-color:#B85F0E}
   .hc-vf .hc-opt{font-size:20px}.hc-note{min-height:84px;padding:10px 12px;border:2px solid #8e8679;border-radius:12px}
   .hc-avis{gap:8px}.hc-avis button{padding:0 14px;border-width:2px;border-radius:12px}
   .hc-verdict{padding:12px 14px;border-radius:12px}.hc-verdict b{font-size:17px}.hc-verdict p{font-size:16px}
   .hc-foot{padding:12px 16px 16px;gap:10px}.hc-pied{font-size:12px;letter-spacing:.04em}
   .hc-btn{font-size:16px;padding:0 18px;border-width:2px;border-radius:12px;min-height:48px}
-  .hc-timer{top:14px;right:16px;width:44px;height:44px}.hc-timer b{font-size:14px}.hc-float{font-size:16px;padding:8px 16px}
+  .hc-timer{top:14px;right:16px;width:44px;height:44px}.hc-timer b{font-size:14px}
   /* cinématiques et arrivée */
   .cn-cap{left:16px;right:16px;bottom:16px;max-width:none}body .cn-kick{font-size:13px;letter-spacing:.08em}body .cn-lieu,body .cn-who span{font-size:15px}body .cn-who b{font-size:24px}
   .cn-cap .cn-row{min-height:90px}body .cn-cap .cn-row>*{white-space:normal;right:0}body .cn-tag{display:none}body .cn-skip{font-size:15px;padding:0 16px;right:16px;top:max(16px,env(safe-area-inset-top))}body .cn-skip kbd,.fn-go kbd{display:none!important}

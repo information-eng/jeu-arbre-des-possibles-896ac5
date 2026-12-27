@@ -6,7 +6,7 @@ import { BIOMES, TS } from './monde-scene.js';
 
 const DATA = CARDS_DATA;
 const ZONES = {1:'Les Racines', 2:'Le Tronc', 3:'La Cime'};
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s).replace(/ — /g, ', ').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j = (Math.random()*(i+1))|0; [a[i],a[j]] = [a[j],a[i]]; } return a; };
 const TYPE = {
   quiz:{name:'Quiz', kicker:'ARBRE DE VIE · QUIZ'}, rencontre:{name:'Rencontre', kicker:'ARBRE DE VIE · RENCONTRE'},
@@ -19,28 +19,28 @@ function wrap(x, text, maxW){ const words = text.split(' '), lines = []; let cur
 function rr(x, X, Y, W, H, r){ x.beginPath(); x.roundRect(X, Y, W, H, r); }
 function frontTex(card, meta, bc){
   const c = document.createElement('canvas'); c.width = 600; c.height = 840; const x = c.getContext('2d');
-  x.fillStyle = bc; rr(x,0,0,600,840,44); x.fill(); x.fillStyle = '#FFFDF6'; rr(x,22,22,556,796,30); x.fill();
-  x.fillStyle = TS[card.type].fill; rr(x,22,22,556,210,30); x.fill(); x.fillRect(22,150,556,82);
-  x.fillStyle = TS[card.type].txt; x.font = "700 20px 'Noto Sans KR', sans-serif"; x.fillText(meta.kicker, 56, 74);
+  x.fillStyle = '#ffffff'; rr(x,0,0,600,840,44); x.fill();
+  x.fillStyle = '#0f3d30'; x.beginPath(); x.roundRect(0,0,600,232,[44,44,0,0]); x.fill();
+  x.fillStyle = '#ffffff'; x.font = "700 20px Rubik, sans-serif"; 
   x.textAlign = 'right'; x.fillText('N°' + String(card.num).padStart(2,'0'), 544, 74); x.textAlign = 'left';
-  x.font = "900 76px 'Noto Serif KR', Georgia, serif"; x.fillText(meta.name, 52, 160);
-  x.font = "700 20px 'Noto Sans KR', sans-serif"; x.fillText(('Zone ' + card.zone + ' · ' + ZONES[card.zone]).toUpperCase(), 56, 206);
-  x.fillStyle = '#1A1A1A'; x.font = "700 34px 'Noto Sans KR', sans-serif";
+  x.font = "900 76px Rubik, sans-serif"; x.fillText(meta.name, 52, 160);
+  x.font = "700 20px Rubik, sans-serif"; x.fillText(('Zone ' + card.zone + ' · ' + ZONES[card.zone]).toUpperCase(), 56, 206);
+  x.fillStyle = '#1A1A1A'; x.font = "700 34px Rubik, sans-serif";
   const main = card.body || card.quote || card.identity || ''; let y = 300; wrap(x, main, 490).slice(0,5).forEach(l => { x.fillText(l, 56, y); y += 46; });
-  x.font = "400 26px 'Noto Sans KR', sans-serif"; x.fillStyle = '#4A4A4A';
+  x.font = "400 26px Rubik, sans-serif"; x.fillStyle = '#4A4A4A';
   const sub = card.qcm ? '' : (card.consigne || card.job || ''); wrap(x, sub, 490).slice(0,4).forEach(l => { y += 6; x.fillText(l, 56, y); y += 34; });
-  if (card.qcm) card.qcm.forEach((o,j) => { y += 14; x.fillStyle = '#F3EEE2'; rr(x,52,y-6,496,64,14); x.fill(); x.fillStyle = '#1A1A1A'; x.font = "700 24px 'Noto Sans KR', sans-serif"; x.fillText('ABC'[j] + '  ' + wrap(x, o, 430)[0], 72, y+34); y += 64; });
-  if (card.vf){ y += 20; ['VRAI','FAUX'].forEach((t,j) => { x.fillStyle = '#F3EEE2'; rr(x,52+j*256,y,240,70,14); x.fill(); x.fillStyle = '#1A1A1A'; x.font = "900 30px 'Noto Serif KR', Georgia, serif"; x.textAlign = 'center'; x.fillText(t, 172+j*256, y+46); x.textAlign = 'left'; }); }
+  if (card.qcm) card.qcm.forEach((o,j) => { y += 14; x.fillStyle = '#e6f0e9'; rr(x,52,y-6,496,64,14); x.fill(); x.fillStyle = '#1A1A1A'; x.font = "700 24px Rubik, sans-serif"; x.fillText('ABC'[j] + '  ' + wrap(x, o, 430)[0], 72, y+34); y += 64; });
+  if (card.vf){ y += 20; ['VRAI','FAUX'].forEach((t,j) => { x.fillStyle = '#e6f0e9'; rr(x,52+j*256,y,240,70,14); x.fill(); x.fillStyle = '#1A1A1A'; x.font = "900 30px Rubik, sans-serif"; x.textAlign = 'center'; x.fillText(t, 172+j*256, y+46); x.textAlign = 'left'; }); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 function backTex(bc){
   const c = document.createElement('canvas'); c.width = 600; c.height = 840; const x = c.getContext('2d');
-  x.fillStyle = bc; rr(x,0,0,600,840,44); x.fill(); x.fillStyle = '#056391'; rr(x,22,22,556,796,30); x.fill();
+  x.fillStyle = '#0f3d30'; rr(x,0,0,600,840,44); x.fill();
   x.strokeStyle = 'rgba(247,244,236,.35)'; x.lineWidth = 3; for (let k=0;k<9;k++){ x.beginPath(); x.arc(300, 420, 40 + k*38, 0, Math.PI*2); x.stroke(); }
-  x.fillStyle = '#FFF5A9'; x.beginPath(); x.arc(300, 380, 70, 0, Math.PI*2); x.fill(); x.fillStyle = '#007052'; x.fillRect(290, 400, 20, 90);
+  x.fillStyle = '#f4c542'; x.beginPath(); x.arc(300, 380, 70, 0, Math.PI*2); x.fill(); x.fillStyle = '#007052'; x.fillRect(290, 400, 20, 90);
   [[-60,-10,52],[60,-10,52],[0,-70,56],[-35,40,44],[35,40,44]].forEach(([dx,dy,r]) => { x.beginPath(); x.arc(300+dx, 380+dy, r*.7, 0, Math.PI*2); x.fill(); });
-  x.fillStyle = '#F7F4EC'; x.textAlign = 'center'; x.font = "900 44px 'Noto Serif KR', Georgia, serif"; x.fillText("L'Arbre des Possibles", 300, 640);
-  x.font = "700 20px 'Noto Sans KR', sans-serif"; x.fillText('ARBRE DE VIE', 300, 684);
+  x.fillStyle = '#F7F4EC'; x.textAlign = 'center'; x.font = "900 44px Rubik, sans-serif"; x.fillText("L'Arbre des Possibles", 300, 640);
+  x.font = "700 20px Rubik, sans-serif"; x.fillText('ARBRE DE VIE', 300, 684);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const HOLO_V = `varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vec4 mv = modelViewMatrix*vec4(position,1.); vV = normalize(-mv.xyz); vN = normalize(normalMatrix*normal); gl_Position = projectionMatrix*mv; }`;
@@ -63,7 +63,7 @@ function createCards({ scene, camera, fx, stage, reduced }){
   // vol de la carte 3D : sort de la case, tourbillonne, se retourne, vient remplir l'écran
   function fly3D(card, meta, bc, from){
     return new Promise(res => {
-      const g = new THREE.Group(), mk = tex => { const m = new THREE.ShaderMaterial({ uniforms:{ map:{value:tex}, uT:{value:0}, uFoil:{value:.28}, uOp:{value:1} }, vertexShader:HOLO_V, fragmentShader:HOLO_F, transparent:true, depthTest:false, depthWrite:false }); holoMats.push(m); return m; };
+      const g = new THREE.Group(), mk = tex => { const m = new THREE.ShaderMaterial({ uniforms:{ map:{value:tex}, uT:{value:0}, uFoil:{value:0}, uOp:{value:1} }, vertexShader:HOLO_V, fragmentShader:HOLO_F, transparent:true, depthTest:false, depthWrite:false }); holoMats.push(m); return m; };
       const front = new THREE.Mesh(new THREE.PlaneGeometry(1, 1.4), mk(frontTex(card, meta, bc))), back = new THREE.Mesh(new THREE.PlaneGeometry(1, 1.4), mk(backTex(bc)));
       back.rotation.y = Math.PI; g.add(front, back); g.renderOrder = 30; front.renderOrder = back.renderOrder = 30; scene.add(g);
       const start = from.clone().add(new THREE.Vector3(0,.3,0)), mid = from.clone().add(new THREE.Vector3(0,2.3,0));
@@ -86,19 +86,19 @@ function createCards({ scene, camera, fx, stage, reduced }){
 
   function open({ type, player, pos, biome, pawnPos, before, solo = false, partage = false }){
     return new Promise(async resolve => {
-      const zone = pos < 16 ? 1 : pos < 32 ? 2 : 3, card = draw(type, zone), sansChrono = solo && type !== 'quiz', meta = TYPE[type], B = BIOMES[biome], bc = B.color, ts = TS[type];
+      const zone = pos < 16 ? 1 : pos < 32 ? 2 : 3, card = draw(type, zone), sansChrono = solo, meta = TYPE[type], B = BIOMES[biome], bc = B.color, ts = TS[type];
       if (card.consigne) card.consigne = consigne(card, solo);
       if (before) await before(card);
       const mesh = await fly3D(card, meta, bc, pawnPos);
       let body = '';
       if (type === 'quiz') body = `<p class="hc-q">${esc(card.body)}</p>` + (card.qcm ? `<div class="hc-opts">${card.qcm.map((o,j) => `<button class="hc-opt" data-i="${j}"><b>${'ABC'[j]}</b><span>${esc(o)}</span></button>`).join('')}</div>` : `<div class="hc-opts hc-vf"><button class="hc-opt" data-v="vrai"><b>VRAI</b></button><button class="hc-opt" data-v="faux"><b>FAUX</b></button></div>`);
-      if (type === 'rencontre') body = `<p class="hc-id"><b>${esc(card.identity)}</b> — ${esc(card.job)}</p><p class="hc-q">Sa question : ${esc(card.question)}</p>
+      if (type === 'rencontre') body = `<p class="hc-id"><b>${esc(card.identity)}</b>, ${esc(card.job)}</p><p class="hc-q">Sa question : ${esc(card.question)}</p>
         <div class="hc-avis" role="group" aria-label="Ce métier te parle ?"><span>Ce métier te parle ?</span>${[['oui','Oui'],['peut-etre','Peut-être'],['non','Non']].map(([v,l]) => `<button type="button" aria-pressed="false" data-avis="${v}">${l}</button>`).join('')}</div>`;
       if (type === 'elan' || type === 'piege') body = `<p class="hc-quote">${esc(card.quote)}</p><p class="hc-q">${esc(card.consigne)}</p>`;
       hcStage.innerHTML = `<div class="hc-tilt"><article class="hc${sansChrono ? ' sans-chrono' : ''}" style="--bc:${bc};--tf:${ts.fill};--te:${ts.edge};--tt:${ts.txt}">
         <div class="hc-in">
           <header class="hc-head"><div class="hc-top"><span>${meta.kicker}</span><span>N°${String(card.num).padStart(2,'0')}</span></div>
-            <h3 class="hc-type">${meta.name}</h3><div class="hc-meta">${B.name} · ${B.theme} <em>— ${esc(card.theme)}</em></div></header>
+            <h3 class="hc-type">${meta.name}</h3><div class="hc-meta">${B.name} · ${esc(card.theme)}</div></header>
           <div class="hc-body">${body}<div class="hc-verdict" aria-live="polite"></div></div>
           <footer class="hc-foot"><span class="hc-pied">${esc(solo ? (card.pied || '').replace("fiche complétée d'une ligne", 'une ligne pour ton bilan').replace(' à voix haute', '') : card.pied || '')}</span><div class="hc-actions"></div></footer>
         </div>
@@ -112,7 +112,7 @@ function createCards({ scene, camera, fx, stage, reduced }){
       let mx = .5, my = .5, hover = false, raf;
       const onMove = e => { const r = hc.getBoundingClientRect(); mx = (e.clientX - r.left)/r.width; my = (e.clientY - r.top)/r.height; hover = true; };
       layer.addEventListener('pointermove', onMove);
-      const anim = now => { const k = reduced.on ? 0 : 1, ax = hover ? mx : .5 + Math.sin(now/1300)*.25, ay = hover ? my : .5 + Math.cos(now/1700)*.2;
+      const anim = now => { const k = 0, ax = hover ? mx : .5 + Math.sin(now/1300)*.25, ay = hover ? my : .5 + Math.cos(now/1700)*.2;
         tilt.style.transform = `rotateY(${(ax-.5)*14*k}deg) rotateX(${-(ay-.5)*10*k}deg)`; hc.style.setProperty('--mx', ax.toFixed(3)); hc.style.setProperty('--my', ay.toFixed(3)); raf = requestAnimationFrame(anim); };
       raf = requestAnimationFrame(anim);
       // sablier circulaire
@@ -134,7 +134,7 @@ function createCards({ scene, camera, fx, stage, reduced }){
       function good(){ result.good = true; result.seeds = 2; result.xp = XP.quizGood; hc.classList.add('win'); confetti(); fx.burst(pawnPos.clone().add(new THREE.Vector3(0,1,0)), '#FFD58A', 44);
         float('+2 graines · +' + XP.quizGood + ' XP'); verdict.innerHTML = `<b class="ok">Bien vu !</b><p>${esc(card.correction)}</p>`; verdict.classList.add('show'); reveal(); btn('Continuer →', true, close).focus(); }
       function hint(timeout){ result.good = false; result.xp = XP.quizHint; hc.classList.add('crack');
-        setTimeout(() => { hc.classList.add('hint'); verdict.innerHTML = `<b class="hint">${timeout ? 'Temps écoulé — ' : 'Pas tout à fait — '}indice débloqué</b><p>${esc(card.correction)}</p>`; verdict.classList.add('show'); reveal(); float('+' + XP.quizHint + ' XP · indice', 'soft'); btn('Continuer →', true, close).focus(); }, reduced.on ? 100 : 950); }
+        setTimeout(() => { hc.classList.add('hint'); verdict.innerHTML = `<b class="hint">${timeout ? 'Temps écoulé.' : 'Pas tout à fait.'} Voici un indice</b><p>${esc(card.correction)}</p>`; verdict.classList.add('show'); reveal(); float('+' + XP.quizHint + ' XP · indice', 'soft'); btn('Continuer →', true, close).focus(); }, reduced.on ? 100 : 950); }
       function onTimeout(){ if (type === 'quiz' && !answered){ answered = true; mark(-1); hint(true); } }
       function mark(pick){ hc.querySelectorAll('.hc-opt').forEach(o => { o.disabled = true; const ok = card.qcm ? +o.dataset.i === card.answerIdx : o.dataset.v === card.answer; o.classList.add(ok ? 'good' : (o === pick ? 'bad' : 'dim')); }); }
       if (type === 'quiz') hc.querySelectorAll('.hc-opt').forEach(o => o.onclick = () => { if (answered) return; answered = true; clearInterval(timer); result.choix = card.qcm ? o.dataset.i : o.dataset.v;
