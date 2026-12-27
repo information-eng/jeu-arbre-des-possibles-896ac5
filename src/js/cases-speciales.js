@@ -62,9 +62,9 @@ const CSS = `
 #finale.flash .fn-flash{opacity:.7}
 #finale .fn-bars{position:absolute;left:0;right:0;height:0;background:#050807;transition:height .7s cubic-bezier(.2,.8,.2,1)}
 #finale .fn-bars.t{top:0}#finale .fn-bars.b{bottom:0}#finale.bars .fn-bars{height:9cqh}
-#finale .fn-card{position:absolute;left:50%;bottom:12cqh;transform:translate(-50%,3cqh);opacity:0;transition:opacity .7s,transform .7s;pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:1.4cqh;text-align:center;
+#finale .fn-card{position:absolute;left:50%;bottom:12cqh;transform:translate(-50%,3cqh);opacity:0;transition:opacity .7s,transform .7s;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1.4cqh;text-align:center;
   background:rgba(22,26,18,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,213,138,.45);border-radius:22px;padding:3.2cqh 5cqh 3cqh;color:#F7F4EC;max-width:min(560px,86cqw)}
-#finale.card .fn-card{opacity:1;transform:translate(-50%,0)}
+#finale.card .fn-card{pointer-events:auto;opacity:1;transform:translate(-50%,0)}
 #finale .fn-k{font-size:max(11px,1.5cqh);font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#FFD58A}
 #finale .fn-t{font-family:'Noto Serif KR',Georgia,serif;font-weight:900;font-size:max(24px,4.4cqh);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
 #finale .fn-s{font-size:max(13px,1.9cqh);color:#e9e3d3;text-wrap:pretty}
@@ -114,7 +114,7 @@ function createSpecials({ A, W, fx, stage, reduced }){
   }
 
   // ---- Arrivée : le pion s'élève jusqu'au fruit doré ----
-  async function arrivee(p, rank, home){
+  async function arrivee(p, rank, home, solo = false){
     const P = p.pawn, from = P.group.position.clone(), F = W.fruit ? W.fruit.group.position : D.fruit, o = out(from), a0 = Math.atan2(from.z, from.x), r0 = Math.hypot(from.x, from.z);
     document.body.classList.add('finale-on'); root.classList.add('bars'); take(); cam.k = 2.2;
     cam.pos.copy(from).addScaledVector(o, 4.2).add(V(0,1.6,0)); cam.tgt.copy(from).add(V(0,.7,0));
@@ -134,10 +134,10 @@ function createSpecials({ A, W, fx, stage, reduced }){
       D.setFlow(1 - u*.5); if (fr){ const k = 1 + .18*Math.sin(Math.PI*c01(u*3))*(1-u); fr.scale.set(k, 1.12*k, k); } });
     await wait(1600);
     const rk = rank === 1 ? '1<sup>er·ère</sup>' : rank + '<sup>e</sup>';
-    root.querySelector('.fn-card').innerHTML = `<span class="fn-k">Le fruit doré · ${rk} arrivé·e</span><span class="fn-t">${esc(p.name)} a atteint le sommet&nbsp;!</span>
+    root.querySelector('.fn-card').innerHTML = `<span class="fn-k">Le fruit doré${solo ? '' : ` · ${rk} arrivé·e`}</span><span class="fn-t">${solo ? 'Tu as' : esc(p.name) + ' a'} atteint le sommet&nbsp;!</span>
       <span class="fn-s">Des racines jusqu'à la cime, ton arbre des possibles a porté son fruit.</span>
       <div class="fn-stats"><div><b>${p.xp}</b><span>XP</span></div><div><b>${p.seeds}</b><span>graine${p.seeds > 1 ? 's' : ''}</span></div><div><b>${p.notes.length}</b><span>idée${p.notes.length > 1 ? 's' : ''} notée${p.notes.length > 1 ? 's' : ''}</span></div></div>
-      <button class="fn-go">Continuer <kbd>Entrée</kbd></button>`;
+      <button class="fn-go">${solo ? 'Voir mon bilan' : 'Continuer'} <kbd>Entrée</kbd></button>`;
     root.classList.add('card');
     await new Promise(res => { const btn = root.querySelector('.fn-go'), done = () => { removeEventListener('keydown', key); res(); }, key = e => { if (e.key === 'Enter' || e.code === 'Space'){ e.preventDefault(); done(); } };
       btn.onclick = done; wait(500).then(() => { addEventListener('keydown', key); btn.focus({ preventScroll:true }); }); });

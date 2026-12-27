@@ -1,20 +1,21 @@
 import * as THREE from 'three';
+import { UNIVERS } from '../data/etages.js';
 // L'Arbre-Monde — étape 4 : cinématiques « Rencontre » (10 secteurs)
 import { ease, c01, seg, back, V, std, add, glow, motes, pawnAt, faceTo, arrival, isShared } from './cine-kit.js';
 import { buildNature, buildScience, buildCraft, buildArts } from './cine-secteurs-a.js';
 import { buildTeach, buildTaste, buildTravel, buildCivic } from './cine-secteurs-b.js';
 
 const SECTORS = {
-  numerique:{ label:'Le numérique', lieu:'Un studio de création, la nuit', color:'#58c8ff', jobs:[2,20,28,44], sample:2 },
-  sante:{ label:'Le soin', lieu:'Une salle de soin, lumière du matin', color:'#F38F30', jobs:[3,9,15,18,21,23,31,35,46,48], sample:3 },
-  vivant:{ label:'La nature et le vivant', lieu:'Une prairie aux ruches, à l\'aube', color:'#9fd36b', jobs:[1,10,32,42,49], sample:49 },
-  sciences:{ label:'Les sciences', lieu:'Un observatoire, sous les étoiles', color:'#B5DEF8', jobs:[5,13,16,24,40], sample:13 },
-  batir:{ label:'Construire, fabriquer', lieu:'Un atelier de charpente, poussière dorée', color:'#F3B030', jobs:[4,7,14,19,41,43], sample:4 },
-  arts:{ label:'La création', lieu:'Une scène de théâtre, avant le lever de rideau', color:'#d38cff', jobs:[11,17,37,47,50], sample:17 },
-  transmettre:{ label:'Transmettre', lieu:'Une salle de classe, fin d\'après-midi', color:'#FFF5A9', jobs:[6,26,29,30], sample:6 },
-  gout:{ label:'Les métiers du goût', lieu:'Un fournil, avant l\'aube', color:'#ffb86b', jobs:[8,25], sample:25 },
-  voyage:{ label:'Voyager, transporter', lieu:'Un quai de gare, au crépuscule', color:'#8fa8ff', jobs:[27,33,38,39], sample:33 },
-  societe:{ label:'Servir la société', lieu:'La maison commune, un soir', color:'#4fc49a', jobs:[12,22,34,36,45], sample:36 }
+  numerique:{ label:UNIVERS.numerique, lieu:'Un studio de création, la nuit', color:'#58c8ff', jobs:[2,20,28,44], sample:2 },
+  sante:{ label:UNIVERS.sante, lieu:'Une salle de soin, lumière du matin', color:'#F38F30', jobs:[3,9,15,18,21,23,31,35,46,48], sample:3 },
+  vivant:{ label:UNIVERS.vivant, lieu:'Une prairie aux ruches, à l\'aube', color:'#9fd36b', jobs:[1,10,32,42,49], sample:49 },
+  sciences:{ label:UNIVERS.sciences, lieu:'Un observatoire, sous les étoiles', color:'#B5DEF8', jobs:[5,13,16,24,40], sample:13 },
+  batir:{ label:UNIVERS.batir, lieu:'Un atelier de charpente, poussière dorée', color:'#F3B030', jobs:[4,7,14,19,41,43], sample:4 },
+  arts:{ label:UNIVERS.arts, lieu:'Une scène de théâtre, avant le lever de rideau', color:'#d38cff', jobs:[11,17,37,47,50], sample:17 },
+  transmettre:{ label:UNIVERS.transmettre, lieu:'Une salle de classe, fin d\'après-midi', color:'#FFF5A9', jobs:[6,26,29,30], sample:6 },
+  gout:{ label:UNIVERS.gout, lieu:'Un fournil, avant l\'aube', color:'#ffb86b', jobs:[8,25], sample:25 },
+  voyage:{ label:UNIVERS.voyage, lieu:'Un quai de gare, au crépuscule', color:'#8fa8ff', jobs:[27,33,38,39], sample:33 },
+  societe:{ label:UNIVERS.societe, lieu:'La maison commune, un soir', color:'#4fc49a', jobs:[12,22,34,36,45], sample:36 }
 };
 const sectorOf = num => Object.keys(SECTORS).find(k => SECTORS[k].jobs.includes(num)) || null;
 
@@ -202,7 +203,7 @@ function createCinema({ renderer, stage, reduced, setRender }){
       const k = ease(c01(u)); tmpP.lerpVectors(sh.a[0], sh.b[0], k); tmpT.lerpVectors(sh.a[1], sh.b[1], k);
       if (!reduced.on){ tmpP.x += Math.sin(t*1.3)*.025; tmpP.y += Math.sin(t*1.7+1)*.018; }
       cam.position.copy(tmpP); cam.lookAt(tmpT);
-      renderer.getSize(sz); if (Math.abs(cam.aspect - sz.x/sz.y) > 1e-3){ cam.aspect = sz.x/sz.y; cam.updateProjectionMatrix(); }
+      renderer.getSize(sz); if (Math.abs(cam.aspect - sz.x/sz.y) > 1e-3){ cam.aspect = sz.x/sz.y; cam.fov = cam.aspect >= 1 ? 34 : 56; cam.updateProjectionMatrix(); }
       set.update(t, dt); set.pawns.forEach(P => P.update(t, dt, cam));
       renderer.render(S, cam);
       if (t >= total) done = true;

@@ -1,12 +1,18 @@
 import * as THREE from 'three';
 import { CARDS_DATA } from '../data/cartes.js';
+import { UNIVERS, ETAGES } from '../data/etages.js';
+import { borner, etageDe, estPorte } from './regles.js';
+import { creerPorte } from './porte.js';
+import { creerEcranBilan } from './ecran-bilan.js';
+import { adresseApi, creerSauvegarde, restaurer, lireArbre } from './sauvegarde.js';
+import { ACCUEIL } from '../data/application.js';
 // L'Arbre-Monde — étape 2 : mise en place des joueurs, tour de jeu, dé, déplacement cinématique
 import { TILES, TS, TY, TA, tileR, BIOMES } from './monde-scene.js';
 import { groundH } from './monde-paysage.js';
 import { AVATARS, COLORS, ACCESSORIES, PETS, createPawn, createFX } from './pions.js';
 import { createDice } from './de.js';
 import { createCards } from './cartes.js';
-import { createCinema, SECTORS } from './cinematiques.js';
+import { createCinema, SECTORS, sectorOf } from './cinematiques.js';
 import { createSpecials } from './cases-speciales.js';
 import { createProgression } from './progression.js';
 
@@ -21,7 +27,12 @@ function start(){
   const cine = createCinema({ renderer:A.renderer, stage:document.getElementById('stage'), reduced, setRender:A.setRender });
   const sp = createSpecials({ A, W, fx, stage:document.getElementById('stage'), reduced });
   const prog = createProgression({ stage:document.getElementById('stage'), onLevel:p => { fx.burst(p.pawn.group.position.clone().add(new THREE.Vector3(0,1,0)), '#FFD58A', 40); p.pawn.emote('joie', 1.4); } });
-  const G = { phase:'intro', players:[], cur:0, edit:0 };
+  const stageEl = document.getElementById('stage'), porte = creerPorte({ stage:stageEl, reduced }), ecranBilan = creerEcranBilan({ stage:stageEl, reduced });
+  // dans l'application Educ'Orizon : la partie en solo est reprise et enregistrée ; ailleurs, compte vaut null
+  const base = adresseApi(location); let compte = null, partie = null, avis = '';
+  const enregistre = () => G.solo && compte;
+  const etatCompte = e => toast(e === 'enregistre' ? 'Ta partie est de nouveau enregistrée.' : e === 'attente' ? 'Connexion perdue. Ta partie sera enregistrée à son retour.' : 'Tu n’es plus connecté à ton compte. La suite n’est pas enregistrée.', 5000);
+  const G = { phase:'intro', players:[], cur:0, edit:0, solo:true };
   const v3 = (x,y,z) => new THREE.Vector3(x,y,z);
   const PAWN_S = .74;
 
@@ -39,15 +50,23 @@ function start(){
   let camMode = null; const camGoal = { pos:new THREE.Vector3(), tgt:new THREE.Vector3(), k:2 };
   const drive = (pos, tgt, k=2) => { A.cancelCam(); camMode = 'drive'; camGoal.pos.copy(pos); camGoal.tgt.copy(tgt); camGoal.k = k; controls.enabled = false; };
   const release = () => { camMode = null; controls.enabled = true; };
-  function viewLocker(){ const c = lockerPos(G.edit, G.players.length); A.flyTo(v3(Math.cos(.04)*19.5, c.y + 2.2, Math.sin(.04)*19.5), v3(c.x, c.y + .8, c.z), 1.4); }
+  function viewLocker(){ const c = lockerPos(G.edit, G.players.length);
+    if (camera.aspect < 1) return A.flyTo(v3(Math.cos(.04)*19.5, c.y + 1.2, Math.sin(.04)*19.5), v3(c.x, c.y - 2.1, c.z), 1.4); // téléphone : le pion au-dessus du panneau
+    A.flyTo(v3(Math.cos(.04)*19.5, c.y + 2.2, Math.sin(.04)*19.5), v3(c.x, c.y + .8, c.z), 1.4); }
   function viewPawn(p, dur=1.6){ const i = p.pos, a = TA(i) + .32, r = tileR(i) + 11, pp = p.pawn.group.position; A.flyTo(v3(Math.cos(a)*r, pp.y + 5.5, Math.sin(a)*r), pp.clone().add(v3(0,.6,0)), dur); }
 
   // ---------- joueurs ----------
-  const defaults = k => ({ name:'Joueur ' + (k+1), avatar:AVATARS[k % 6].id, colorId:['pumpkin','viridian','ucla','indigo','peach','uranian'][k % 6], accessory:ACCESSORIES[(k*2) % 6].id, pet:PETS[(k+1) % 5].id, seed:k*1.7 });
+  const nomDefaut = k => G.solo ? 'Toi' : 'Joueur ' + (k+1);
+  const defaults = k => ({ name:nomDefaut(k), avatar:AVATARS[k % 6].id, colorId:['pumpkin','viridian','ucla','indigo','peach','uranian'][k % 6], accessory:ACCESSORIES[(k*2) % 6].id, pet:PETS[(k+1) % 5].id, seed:k*1.7 });
   function addPlayer(){ if (G.players.length >= 6) return; const k = G.players.length, o = defaults(k);
     const pawn = createPawn(scene, fx, o); pawn.group.scale.setScalar(PAWN_S); if (pawn.pet) pawn.pet.scale.setScalar(PAWN_S);
-    G.players.push(prog.init({ ...o, pos:0, finished:false, onBoard:false, seeds:0, xp:0, notes:[], pawn })); layoutLocker(); G.edit = k; if (G.phase === 'setup'){ renderSetup(); viewLocker(); } }
-  function removePlayer(k){ if (G.players.length <= 2) return; const p = G.players.splice(k,1)[0]; scene.remove(p.pawn.group); if (p.pawn.pet) scene.remove(p.pawn.pet);
+    G.players.push(prog.init({ ...o, pos:0, finished:false, onBoard:false, seeds:0, xp:0, notes:[], journal:[], reponses:{}, portes:new Set(), nomme:false, solo:G.solo, pawn })); layoutLocker(); G.edit = k; if (G.phase === 'setup'){ renderSetup(); viewLocker(); } }
+  const retirer = k => { const p = G.players.splice(k,1)[0]; scene.remove(p.pawn.group); if (p.pawn.pet) scene.remove(p.pawn.pet); };
+  function setMode(solo){ if (G.solo === solo) return; G.solo = solo;
+    if (solo){ while (G.players.length > 1) retirer(1); G.edit = 0; layoutLocker(); }
+    else addPlayer();
+    G.players.forEach((p,k) => { p.solo = solo; if (!p.nomme){ p.name = nomDefaut(k); updatePawn(p); } }); G.edit = 0; renderSetup(); viewLocker(); }
+  function removePlayer(k){ if (G.players.length <= 2) return; retirer(k);
     G.edit = Math.min(G.edit, G.players.length-1); layoutLocker(); renderSetup(); viewLocker(); }
   const layoutLocker = () => G.players.forEach((p,k) => p.pawn.place(lockerPos(k, G.players.length)));
   const updatePawn = p => { p.pawn.set({ name:p.name, avatar:p.avatar, colorId:p.colorId, accessory:p.accessory, pet:p.pet }); if (p.pawn.pet){ p.pawn.pet.scale.setScalar(PAWN_S); p.pawn.pet.position.copy(p.pawn.group.position); } };
@@ -57,21 +76,25 @@ function start(){
   function renderSetup(){
     const p = G.players[G.edit], col = id => (COLORS.find(c => c.id === id) || COLORS[0]).hex;
     G.players.forEach((q,k) => q.pawn.setActive(k === G.edit));
-    setup.innerHTML = `<div class="su-body"><div class="su-head"><span class="su-kicker">Étape 1 · Les joueurs</span><h2>Qui entre dans l'Arbre ?</h2></div>
-      <div class="su-tabs">${G.players.map((q,k) => `<button class="su-tab${k===G.edit?' on':''}" data-k="${k}" style="--pc:${col(q.colorId)}"><i></i>${esc(q.name)}</button>`).join('')}
+    const reprise = G.solo && partie?.etat, fini = reprise && partie.etat.pos === LAST && partie.portes.has(5);
+    setup.innerHTML = `<div class="su-body"><div class="su-head"><h2>${reprise ? 'Te revoilà !' : 'Qui entre dans l\'Arbre ?'}</h2></div>
+      <div class="su-mode" role="group" aria-label="Nombre de joueurs"><button type="button" data-solo="1" aria-pressed="${G.solo}">Seul</button><button type="button" data-solo="" aria-pressed="${!G.solo}">À plusieurs</button></div>
+      <p class="su-note">${!G.solo ? 'De 2 à 6 joueurs sur le même écran.' + (compte ? ' Cette partie n’est pas enregistrée.' : '') : fini ? 'Tu as atteint le sommet. Ton bilan t’attend.' : reprise ? `Ton pion t’attend case ${partie.etat.pos + 1}, étage ${etageDe(partie.etat.pos) + 1} sur 6 : ${ETAGES[etageDe(partie.etat.pos)].nom}.` : 'Six portes, six questions, et ton bilan au sommet.' + avis}</p>
+      <div class="su-tabs"${G.solo ? ' hidden' : ''}>${G.players.map((q,k) => `<button class="su-tab${k===G.edit?' on':''}" data-k="${k}" style="--pc:${col(q.colorId)}"><i></i>${esc(q.name)}</button>`).join('')}
         ${G.players.length < 6 ? '<button class="su-tab su-add" id="su-add">+ Ajouter</button>' : ''}</div>
-      <label class="su-lbl">Prénom<input id="su-name" maxlength="16" value="${esc(p.name)}"></label>
+      <label class="su-lbl">Prénom<input id="su-name" maxlength="16" value="${p.nomme ? esc(p.name) : ''}" placeholder="${G.solo ? 'Ton prénom' : nomDefaut(G.edit)}" autocomplete="off"></label>
       <div class="su-lbl">Avatar<div class="su-grid">${AVATARS.map(a => `<button class="su-opt${a.id===p.avatar?' on':''}" data-f="avatar" data-v="${a.id}">${a.name}</button>`).join('')}</div></div>
       <div class="su-lbl">Couleur<div class="su-colors">${COLORS.map(c => `<button class="su-col${c.id===p.colorId?' on':''}" data-f="colorId" data-v="${c.id}" style="background:${c.hex}" aria-label="${c.name}"></button>`).join('')}</div></div>
       <div class="su-lbl">Accessoire<div class="su-grid">${ACCESSORIES.map(a => `<button class="su-opt${a.id===p.accessory?' on':''}" data-f="accessory" data-v="${a.id}">${a.name}</button>`).join('')}</div></div>
       <div class="su-lbl">Familier<div class="su-grid su-grid5">${PETS.map(a => `<button class="su-opt${a.id===p.pet?' on':''}" data-f="pet" data-v="${a.id}">${a.name}</button>`).join('')}</div></div>
-      </div><div class="su-foot">${G.players.length > 2 ? `<button class="su-del" id="su-del">Retirer ${esc(p.name)}</button>` : '<span></span>'}<button class="su-go" id="su-go">Entrer dans l'Arbre ▶</button></div>`;
+      </div><div class="su-foot">${G.players.length > 2 ? `<button class="su-del" id="su-del">Retirer ${esc(p.name)}</button>` : '<span></span>'}<button class="su-go" id="su-go">${fini ? 'Voir mon bilan' : reprise ? 'Reprendre ma partie' : 'Entrer dans l\'Arbre ▶'}</button></div>`;
     setup.querySelectorAll('.su-tab[data-k]').forEach(b => b.onclick = () => { G.edit = +b.dataset.k; renderSetup(); viewLocker(); });
+    setup.querySelectorAll('[data-solo]').forEach(b => b.onclick = () => { setMode(!!b.dataset.solo); setup.querySelector(`[data-solo="${b.dataset.solo}"]`).focus(); });
     const add = $('#su-add'); if (add) add.onclick = addPlayer;
     const del = $('#su-del'); if (del) del.onclick = () => removePlayer(G.edit);
-    $('#su-name').oninput = e => { p.name = e.target.value.trim() || ('Joueur ' + (G.edit+1)); updatePawn(p); p.pawn.setActive(true); setup.querySelector('.su-tab.on').lastChild.textContent = p.name; };
+    $('#su-name').oninput = e => { const v = e.target.value.trim(); p.nomme = !!v; p.name = v || nomDefaut(G.edit); updatePawn(p); p.pawn.setActive(true); setup.querySelector('.su-tab.on').lastChild.textContent = p.name; };
     setup.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { p[b.dataset.f] = b.dataset.v; updatePawn(p); renderSetup(); fx.burst(p.pawn.group.position.clone().add(v3(0,.8,0)), col(p.colorId), 14); });
-    $('#su-go').onclick = startGame;
+    $('#su-go').onclick = fini ? () => { setup.classList.remove('show'); document.body.classList.add('solo'); G.phase = 'over'; Object.assign(p, partie.etat, { portes:partie.portes, journal:partie.journal, notes:partie.notes }); montrerBilan(); } : startGame;
   }
 
   // ---------- partie ----------
@@ -81,22 +104,28 @@ function start(){
   function renderChips(){ $('#chips').innerHTML = G.players.map((p,k) => `<div class="chip${k===G.cur?' on':''}${p.finished?' done':''}" style="--pc:${(COLORS.find(c=>c.id===p.colorId)||COLORS[0]).hex}"><i></i><b>${esc(p.name)}</b><small>${p.finished ? 'arrivé·e' : 'case ' + (p.pos+1)} · ${p.seeds} graine${p.seeds>1?'s':''}</small></div>`).join(''); }
   const sleep = ms => new Promise(r => setTimeout(r, reduced.on ? ms*.4 : ms));
   async function startGame(){
-    setup.classList.remove('show'); document.body.classList.remove('setup-on'); document.body.classList.add('in-game'); G.phase = 'entering';
+    if (G.solo && partie?.etat) Object.assign(G.players[0], partie.etat);
+    if (G.solo && partie){ G.players[0].portes = partie.portes; G.players[0].journal = partie.journal; G.players[0].notes = partie.notes; }
+    const depart = G.players[0].pos;
+    setup.classList.remove('show'); document.body.classList.remove('setup-on'); document.body.classList.add('in-game'); document.body.classList.toggle('solo', G.solo); G.phase = 'entering';
     G.players.forEach(p => p.pawn.setActive(false));
     // saut en parachute : les pions disparaissent de la clairière et tombent du ciel sur le Départ
-    const t0 = W.tiles[0].pos, n = G.players.length;
+    const t0 = W.tiles[depart].pos, n = G.players.length, vue = TA(depart) - TA(0) + .42, loin = tileR(depart) - tileR(0) + 17;
     G.players.forEach(p => { fx.puff(p.pawn.group.position.clone(), 8); p.pawn.group.visible = false; if (p.pawn.pet) p.pawn.pet.visible = false; });
-    drive(v3(Math.cos(.42)*17, t0.y + 2.5, Math.sin(.42)*17), t0.clone().add(v3(0,11,0)), 1.6); G.entryTgt = t0.clone().add(v3(0,.8,0));
+    drive(v3(Math.cos(vue)*loin, t0.y + 2.5, Math.sin(vue)*loin), t0.clone().add(v3(0,11,0)), 1.6); G.entryTgt = t0.clone().add(v3(0,.8,0));
     await sleep(500);
-    await Promise.all(G.players.map((p,k) => new Promise(res => setTimeout(async () => { p.onBoard = true; p.pos = 0;
-      await p.pawn.parachute(slotPos(0, k, n), 3.2, reduced.on); if (p.pawn.pet){ p.pawn.pet.visible = true; p.pawn.pet.position.copy(p.pawn.group.position); fx.puff(p.pawn.pet.position, 4); } res(); }, reduced.on ? k*150 : k*450))));
+    await Promise.all(G.players.map((p,k) => new Promise(res => setTimeout(async () => { p.onBoard = true; p.pos = depart;
+      await p.pawn.parachute(slotPos(depart, k, n), 3.2, reduced.on); if (p.pawn.pet){ p.pawn.pet.visible = true; p.pawn.pet.position.copy(p.pawn.group.position); fx.puff(p.pawn.pet.position, 4); } res(); }, reduced.on ? k*150 : k*450))));
     await sleep(600);
-    hud.classList.add('show'); renderChips(); G.cur = 0; prog.render(G.players[0]); prog.show(true); await sleep(300); beginTurn();
+    hud.classList.add('show'); renderChips(); G.cur = 0; prog.render(G.players[0]); prog.show(true); await sleep(300);
+    // partie reprise devant une porte encore fermée : on revient d'abord à la porte
+    if (G.solo && estPorte(depart) && !G.players[0].portes.has(etageDe(depart))) land(G.players[0], true); else beginTurn();
   }
   function beginTurn(){
     const p = G.players[G.cur]; G.phase = 'turn'; release(); toastEl.classList.remove('show');
     G.players.forEach((q,k) => q.pawn.setActive(k === G.cur)); renderChips();
     $('#turn-dot').style.background = p.pawn.color; $('#turn-name').textContent = p.name; $('#turn-hint').textContent = `Case ${p.pos+1} · ${BIOMES[Math.floor(p.pos/8)].name}`;
+    if (G.solo){ const but = borner(p.pos, LAST, p.portes), reste = but - p.pos, e = etageDe(but); $('#turn small').textContent = `Étage ${e+1} sur 6`; $('#turn-name').textContent = ETAGES[e].nom; $('#turn-hint').textContent = reste > 1 ? `Porte dans ${reste} cases` : 'Porte à la prochaine case'; }
     turnBox.classList.add('show'); $('#btn-roll').disabled = false; viewPawn(p); prog.render(p); prog.setSpendable(true);
   }
   async function roll(power = 1, angle = 0){
@@ -110,8 +139,10 @@ function start(){
     big.classList.remove('show'); p.pawn.lockFace = false;
     await move(p, v);
   }
+  // seul, une porte fermée arrête le pion et un Piège ne fait pas changer d'étage
+  const limiter = (p, i) => G.solo ? borner(p.pos, i, p.portes) : Math.max(0, Math.min(LAST, i));
   async function move(p, steps, fromCard=false){
-    G.phase = 'moving'; const from = p.pos, dest = Math.max(0, Math.min(LAST, p.pos + steps)), dir = dest >= from ? 1 : -1;
+    G.phase = 'moving'; const from = p.pos, dest = limiter(p, p.pos + steps), dir = dest >= from ? 1 : -1;
     for (let s = from + dir; dir > 0 ? s <= dest : s >= dest; s += dir){
       const prev = p.pos; p.pos = s; const occ = occupants(s), k = occ.indexOf(p);
       const a = TA(s) + .55, r = tileR(s) + 10.5; drive(v3(Math.cos(a)*r, TY(s) + 5, Math.sin(a)*r), W.tiles[s].pos.clone().add(v3(0,.6,0)), reduced.on ? 8 : 2.6);
@@ -123,23 +154,38 @@ function start(){
     fx.burst(t.pos.clone().add(v3(0,.4,0)), TS[t.type].edge, 20);
     await sleep(900); return land(p, fromCard);
   }
+  async function montrerBilan(){
+    if (!enregistre()) return ecranBilan.ouvrir(G.players, G.solo);
+    const p = G.players[0], arbre = await lireArbre(compte);
+    ecranBilan.ouvrir(G.players, true, { arbre, enregistre:() => compte.etat === 'enregistre',
+      // une nouvelle montée repart du Départ ; les portes ouvertes et les réponses restent dans le compte
+      async recommencer(){ Object.assign(p, prog.init(p), { pos:0, xp:0, seeds:0 }); await compte.progression(p); location.reload(); } });
+  }
   const nextElan = i => { for (let k=i+1;k<=LAST;k++) if (TILES[k] === 'elan') return k; return LAST; };
   async function land(p, fromCard=false){
-    G.phase = 'landed'; const t = TILES[p.pos];
+    G.phase = 'landed'; const t = TILES[p.pos], etage = etageDe(p.pos), devantPorte = G.solo && estPorte(p.pos) && !p.portes.has(etage);
+    if (devantPorte){ G.phase = 'porte'; release(); await sleep(300);
+      if (enregistre()){ await compte.progression(p); await porte.mission(etage, () => compte.porte(ETAGES[etage].id)); }
+      else p.reponses[ETAGES[etage].id] = await porte.ouvrir(etage, p.reponses);
+      p.portes.add(etage);
+      p.pawn.emote('joie', 1.8); fx.burst(p.pawn.group.position.clone().add(v3(0,1,0)), '#FFD58A', 44); p.seeds += 2; prog.gain(p, 20); }
     if (t === 'arrivee'){ p.finished = true; const rank = G.players.filter(q => q.finished).length, occ = occupants(p.pos); release(); G.phase = 'finale';
-      await sp.arrivee(p, rank, slotPos(p.pos, occ.indexOf(p), occ.length)); reslot(p.pos); prog.badge(p, 'cime'); if (rank === 1) prog.badge(p, 'premier'); }
+      await sp.arrivee(p, rank, slotPos(p.pos, occ.indexOf(p), occ.length), G.solo); reslot(p.pos); prog.badge(p, 'cime'); if (rank === 1 && !G.solo) prog.badge(p, 'premier'); }
     else if (t === 'passerelle'){ const z = zoneOf(p.pos + 1); release(); await sp.passerelle(p, z, ZONES[z]); prog.badge(p, z === 2 ? 'racines' : 'tronc'); await sleep(400); }
-    else if (!fromCard && ['quiz','rencontre','elan','piege'].includes(t)){
+    else if (!fromCard && !devantPorte && ['quiz','rencontre','elan','piege'].includes(t)){
       p.pawn.emote(t === 'piege' ? 'surprise' : 'joie', 1.2); controls.enabled = false; G.phase = 'card'; await sleep(250);
-      const r = await cards.open({ type:t, player:p, pos:p.pos, biome:Math.floor(p.pos/8), pawnPos:p.pawn.group.position.clone(), before: t === 'rencontre' ? card => cine.maybe(card, p) : null });
+      const r = await cards.open({ type:t, player:p, pos:p.pos, biome:Math.floor(p.pos/8), pawnPos:p.pawn.group.position.clone(), before: t === 'rencontre' ? card => cine.maybe(card, p) : null, solo:G.solo, partage:!!enregistre() });
+      const deja = p.journal.find(j => j.type === t && j.carte.num === r.card.num); p.journal = p.journal.filter(j => j !== deja); // une carte revue remplace l'ancienne réponse
+      if (enregistre()) compte.reponse(t, r, r.partage);
+      p.journal.push({ pos:p.pos, type:t, carte:r.card, good:r.good, note:r.note || deja?.note || '', avis:r.avis, univers:t === 'rencontre' ? UNIVERS[sectorOf(r.card.num)] || null : null });
       prog.card(p, t, r); if (r.note) p.notes.push({ pos:p.pos, type:t, note:r.note });
       p.pawn.emote(r.good || t === 'elan' || t === 'rencontre' ? 'joie' : t === 'quiz' ? 'surprise' : null, 1.6); renderChips(); controls.enabled = true;
-      if (r.move){ const target = r.move === 'saut' ? nextElan(p.pos) : Math.max(0, Math.min(LAST, p.pos + r.move)); await sleep(350); if (target !== p.pos){ await move(p, target - p.pos, true); return; } }
+      if (r.move){ const target = r.move === 'saut' ? limiter(p, nextElan(p.pos)) : limiter(p, p.pos + r.move); await sleep(350); if (target !== p.pos){ await move(p, target - p.pos, true); return; } }
       await sleep(500);
     }
     else await sleep(900);
-    renderChips();
-    const left = G.players.filter(q => !q.finished); if (!left.length){ toast('Tout le monde est arrivé au sommet ! <small>Écran de fin : étape 8</small>', 5000); G.phase = 'over'; release(); return; }
+    renderChips(); if (enregistre()) compte.progression(p);
+    const left = G.players.filter(q => !q.finished); if (!left.length){ G.phase = 'over'; release(); montrerBilan(); return; }
     do { G.cur = (G.cur + 1) % G.players.length; } while (G.players[G.cur].finished);
     beginTurn();
   }
@@ -172,8 +218,22 @@ function start(){
       const pl = G.players[G.phase === 'setup' ? G.edit : G.cur] || G.players[0]; const was = controls.enabled; controls.enabled = false; await cine.play(x.dataset.k, card, pl); controls.enabled = was; }); }
 
   // ---------- lancement ----------
-  addPlayer(); addPlayer(); G.edit = 0;
-  const waitIntro = () => { if (A.isFlying()) return setTimeout(waitIntro, 200); G.phase = 'setup'; renderSetup(); setup.classList.add('show'); document.body.classList.add('setup-on'); viewLocker(); };
+  addPlayer();
+  async function ouvrirCompte(){
+    if (!base) return;
+    const s = creerSauvegarde({ base, onEtat:etatCompte });
+    try {
+      const [donnees, moi] = await Promise.all([s.charger(), s.lire('/orizon/moi').catch(() => null)]);
+      partie = restaurer(donnees, CARDS_DATA, num => UNIVERS[sectorOf(num)] || null); compte = s; addEventListener('online', s.synchroniser);
+      const p = G.players[0], connu = (l, v) => l.some(x => x.id === v), h = partie.personnage;
+      if (h && connu(AVATARS, h.avatar) && connu(COLORS, h.colorId) && connu(ACCESSORIES, h.accessory) && connu(PETS, h.pet)) Object.assign(p, h);
+      if (moi?.firstName){ p.name = moi.firstName.slice(0, 16); p.nomme = true; }
+      updatePawn(p);
+      const retour = document.createElement('a'); retour.id = 'btn-retour'; retour.href = ACCUEIL; retour.textContent = 'Quitter'; $('#controls').append(retour);
+    } catch (e){ avis = e.statut === 401 || e.statut === 403 ? ' Tu n’es pas connecté : cette partie ne sera pas enregistrée.' : ' Ton compte ne répond pas : cette partie ne sera pas enregistrée.'; }
+  }
+  const compteLu = ouvrirCompte();
+  const waitIntro = async () => { if (A.isFlying()) return setTimeout(waitIntro, 200); await compteLu; G.phase = 'setup'; renderSetup(); setup.classList.add('show'); document.body.classList.add('setup-on'); viewLocker(); };
   waitIntro();
 }
 if (window.ArbreMonde) start(); else addEventListener('arbremonde:ready', start, { once:true });

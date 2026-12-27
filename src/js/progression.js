@@ -31,6 +31,7 @@ const BADGES = [
   { id:'notes', n:'Carnet d\'idées', d:'Noter 3 idées', g:'I', col:'#4A4A4A' }
 ];
 const STAT_BADGE = { quizGood:'quiz', rencontre:'lien', elan:'elan', piege:'piege', notes:'notes' };
+const badgesDe = p => p.solo ? BADGES.filter(b => b.id !== 'premier') : BADGES; // seul, on arrive toujours premier
 const levelOf = xp => LEVELS.filter(v => xp >= v).length;
 
 const CSS = `
@@ -157,7 +158,7 @@ function createProgression({ stage, onLevel, onBadge }){
     hud.innerHTML = `<div class="pg-row"><div class="pg-who" style="--pc:${p.pawn.color}"><i style="background:${p.pawn.color}"></i><b>${esc(p.name)}</b></div><span class="pg-lv">Niv. ${lv}</span></div>
       <div class="pg-xp"><small><span>${p.xp} XP</span><span>${hi ? hi + ' XP · niv. ' + (lv+1) : 'max'}</span></small><div class="pg-bar"><b></b></div></div>
       <div class="pg-row"><div class="pg-seeds" title="Graines"><span class="pg-seed"></span>${p.seeds}<small>graine${p.seeds>1?'s':''}</small></div><button id="pg-tal" class="${pts>0?'pts':''}">Talents<em>${pts}</em></button></div>
-      <div class="pg-badges">${BADGES.map(b => `<span class="pg-md${p.badges.has(b.id)?' on':''}" style="--bc:${b.col}" title="${esc(b.n)} — ${esc(b.d)}">${b.g}</span>`).join('')}</div>`;
+      <div class="pg-badges">${badgesDe(p).map(b => `<span class="pg-md${p.badges.has(b.id)?' on':''}" style="--bc:${b.col}" title="${esc(b.n)} — ${esc(b.d)}">${b.g}</span>`).join('')}</div>`;
     const bar = hud.querySelector('.pg-bar b'), from = lastWho === p ? lastPct : pct; bar.style.width = from + '%'; void bar.offsetWidth; bar.style.width = pct + '%'; lastPct = pct; lastWho = p;
     hud.querySelector('#pg-tal').onclick = () => open(p, canSpend);
     if (tree.classList.contains('show')) renderTree(p);
@@ -171,7 +172,7 @@ function createProgression({ stage, onLevel, onBadge }){
         ${B.nodes.map((nd,k) => { const own = p.skills[B.id] > k, can = !own && spend && p.skills[B.id] === k;
           return `<button class="tr-node${own?' own':can?' can':' lock'}${just===B.id+k?' just':''}" data-b="${B.id}" data-k="${k}" ${can?'':'tabindex="-1"'}><i>${own?'✓':k+1}</i><span><b>${nd.n}</b><em>${nd.d}</em></span></button>`; }).join('')}</div>`).join('')}</div>
       <div class="tr-foot"><div style="display:flex;flex-direction:column;gap:10px"><div class="tr-lvls">Niveaux ${LEVELS.slice(1).map((v,k) => `<span class="${lv>=k+2?'on':''}">${k+2} · ${v} XP</span>`).join('')}</div>
-        <div class="tr-bdg">${BADGES.map(b => `<div class="${p.badges.has(b.id)?'on':''}" title="${esc(b.d)}">${medal(b, p.badges.has(b.id))}${b.n}</div>`).join('')}</div></div>
+        <div class="tr-bdg">${badgesDe(p).map(b => `<div class="${p.badges.has(b.id)?'on':''}" title="${esc(b.d)}">${medal(b, p.badges.has(b.id))}${b.n}</div>`).join('')}</div></div>
         <button class="tr-close">Retour au jeu</button></div></div>`;
     tree.querySelectorAll('.tr-node.can').forEach(n => n.onclick = () => { const b = n.dataset.b, k = +n.dataset.k; p.skills[b] = k + 1; p.spent++;
       const B = BRANCHES.find(x => x.id === b); notify(`<span class="pg-md on" style="--bc:${B.col}">✦</span>`, 'Talent planté · ' + B.name, B.nodes[k].n, B.nodes[k].d); render(p); renderTree(p, b + k); });

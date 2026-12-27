@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CARDS_DATA } from '../data/cartes.js';
+import { consigne } from './regles.js';
 // L'Arbre-Monde — étape 3 : cartes holographiques (vraies cartes du jeu), logique bonne / mauvaise réponse
 import { BIOMES, TS } from './monde-scene.js';
 
@@ -66,7 +67,7 @@ function createCards({ scene, camera, fx, stage, reduced }){
       const front = new THREE.Mesh(new THREE.PlaneGeometry(1, 1.4), mk(frontTex(card, meta, bc))), back = new THREE.Mesh(new THREE.PlaneGeometry(1, 1.4), mk(backTex(bc)));
       back.rotation.y = Math.PI; g.add(front, back); g.renderOrder = 30; front.renderOrder = back.renderOrder = 30; scene.add(g);
       const start = from.clone().add(new THREE.Vector3(0,.3,0)), mid = from.clone().add(new THREE.Vector3(0,2.3,0));
-      const fov = camera.fov*Math.PI/180, d = 1.4 / (2*Math.tan(fov/2)*.84), end = camera.localToWorld(new THREE.Vector3(0,0,-d));
+      const fov = camera.fov*Math.PI/180, d = 1.4 / (2*Math.tan(fov/2)*Math.min(.84, .92*camera.aspect*1.4)), end = camera.localToWorld(new THREE.Vector3(0,0,-d));
       const qCam = camera.quaternion.clone(), qBackCam = qCam.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), Math.PI));
       const qFlat = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2, 0, 0)), spin = new THREE.Quaternion(), Y = new THREE.Vector3(0,1,0);
       const dur = reduced.on ? .5 : 1.45; let t = 0; fx.burst(start, bc, 18);
@@ -83,21 +84,23 @@ function createCards({ scene, camera, fx, stage, reduced }){
   function crackSVG(){ const paths = ['M50 62 L38 48 L30 20 L22 4','M50 62 L66 52 L80 30 L96 22','M50 62 L44 84 L30 100 L18 132','M50 62 L70 78 L76 104 L90 128','M38 48 L20 52 L4 46','M66 52 L72 40','M44 84 L58 96 L62 112'];
     return `<svg class="hc-crack" viewBox="0 0 100 140" preserveAspectRatio="none">${paths.map((d,i) => `<path d="${d}" pathLength="1" style="animation-delay:${i*.06}s"></path>`).join('')}</svg>`; }
 
-  function open({ type, player, pos, biome, pawnPos, before }){
+  function open({ type, player, pos, biome, pawnPos, before, solo = false, partage = false }){
     return new Promise(async resolve => {
-      const zone = pos < 16 ? 1 : pos < 32 ? 2 : 3, card = draw(type, zone), meta = TYPE[type], B = BIOMES[biome], bc = B.color, ts = TS[type];
+      const zone = pos < 16 ? 1 : pos < 32 ? 2 : 3, card = draw(type, zone), sansChrono = solo && type !== 'quiz', meta = TYPE[type], B = BIOMES[biome], bc = B.color, ts = TS[type];
+      if (card.consigne) card.consigne = consigne(card, solo);
       if (before) await before(card);
       const mesh = await fly3D(card, meta, bc, pawnPos);
       let body = '';
       if (type === 'quiz') body = `<p class="hc-q">${esc(card.body)}</p>` + (card.qcm ? `<div class="hc-opts">${card.qcm.map((o,j) => `<button class="hc-opt" data-i="${j}"><b>${'ABC'[j]}</b><span>${esc(o)}</span></button>`).join('')}</div>` : `<div class="hc-opts hc-vf"><button class="hc-opt" data-v="vrai"><b>VRAI</b></button><button class="hc-opt" data-v="faux"><b>FAUX</b></button></div>`);
-      if (type === 'rencontre') body = `<p class="hc-id"><b>${esc(card.identity)}</b> — ${esc(card.job)}</p><p class="hc-q">Sa question : ${esc(card.question)}</p>`;
+      if (type === 'rencontre') body = `<p class="hc-id"><b>${esc(card.identity)}</b> — ${esc(card.job)}</p><p class="hc-q">Sa question : ${esc(card.question)}</p>
+        <div class="hc-avis" role="group" aria-label="Ce métier te parle ?"><span>Ce métier te parle ?</span>${[['oui','Oui'],['peut-etre','Peut-être'],['non','Non']].map(([v,l]) => `<button type="button" aria-pressed="false" data-avis="${v}">${l}</button>`).join('')}</div>`;
       if (type === 'elan' || type === 'piege') body = `<p class="hc-quote">${esc(card.quote)}</p><p class="hc-q">${esc(card.consigne)}</p>`;
-      hcStage.innerHTML = `<div class="hc-tilt"><article class="hc" style="--bc:${bc};--tf:${ts.fill};--te:${ts.edge};--tt:${ts.txt}">
+      hcStage.innerHTML = `<div class="hc-tilt"><article class="hc${sansChrono ? ' sans-chrono' : ''}" style="--bc:${bc};--tf:${ts.fill};--te:${ts.edge};--tt:${ts.txt}">
         <div class="hc-in">
           <header class="hc-head"><div class="hc-top"><span>${meta.kicker}</span><span>N°${String(card.num).padStart(2,'0')}</span></div>
             <h3 class="hc-type">${meta.name}</h3><div class="hc-meta">${B.name} · ${B.theme} <em>— ${esc(card.theme)}</em></div></header>
           <div class="hc-body">${body}<div class="hc-verdict" aria-live="polite"></div></div>
-          <footer class="hc-foot"><span class="hc-pied">${esc(card.pied || '')}</span><div class="hc-actions"></div></footer>
+          <footer class="hc-foot"><span class="hc-pied">${esc(solo ? (card.pied || '').replace("fiche complétée d'une ligne", 'une ligne pour ton bilan').replace(' à voix haute', '') : card.pied || '')}</span><div class="hc-actions"></div></footer>
         </div>
         <div class="hc-foil"></div><div class="hc-shine"></div>${crackSVG()}
         <div class="hc-timer"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="tb"></circle><circle cx="22" cy="22" r="19" class="tf" pathLength="1"></circle></svg><b>60</b></div>
@@ -113,10 +116,14 @@ function createCards({ scene, camera, fx, stage, reduced }){
         tilt.style.transform = `rotateY(${(ax-.5)*14*k}deg) rotateX(${-(ay-.5)*10*k}deg)`; hc.style.setProperty('--mx', ax.toFixed(3)); hc.style.setProperty('--my', ay.toFixed(3)); raf = requestAnimationFrame(anim); };
       raf = requestAnimationFrame(anim);
       // sablier circulaire
-      const ring = hc.querySelector('.hc-timer .tf'), num = hc.querySelector('.hc-timer b'); let left = 60, timer = setInterval(() => { left--; num.textContent = left; ring.style.strokeDashoffset = String(1 - left/60); if (left <= 10) hc.querySelector('.hc-timer').classList.add('low'); if (left <= 0){ clearInterval(timer); onTimeout(); } }, 1000);
-      let answered = false, result = { good:false, seeds:0, xp:0, move:0, note:'' };
+      const ring = hc.querySelector('.hc-timer .tf'), num = hc.querySelector('.hc-timer b'); let left = 60, timer = sansChrono ? 0 : setInterval(() => { left--; num.textContent = left; ring.style.strokeDashoffset = String(1 - left/60); if (left <= 10) hc.querySelector('.hc-timer').classList.add('low'); if (left <= 0){ clearInterval(timer); onTimeout(); } }, 1000);
+      let answered = false, result = { card, good:false, seeds:0, xp:0, move:0, note:'', avis:null, choix:null, partage:false };
+      hc.querySelectorAll('[data-avis]').forEach(b => b.onclick = () => { result.avis = b.dataset.avis; hc.querySelectorAll('[data-avis]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
       const btn = (label, primary, fn) => { const b = document.createElement('button'); b.className = 'hc-btn' + (primary ? ' primary' : ''); b.textContent = label; b.onclick = fn; actions.appendChild(b); return b; };
-      const noteBtn = () => { const b = btn('Noter ma réponse', false, () => { b.remove(); const ta = document.createElement('textarea'); ta.className = 'hc-note'; ta.placeholder = 'Ta réponse (facultatif — elle nourrira ton profil de fin)'; ta.maxLength = 280; verdict.after(ta); ta.focus(); ta.oninput = () => result.note = ta.value.trim(); }); };
+      const noteField = focus => { const ta = document.createElement('textarea'); ta.className = 'hc-note'; ta.placeholder = 'Ta réponse, si tu veux : elle ira dans ton bilan'; ta.setAttribute('aria-label', 'Ta réponse'); ta.maxLength = 280; verdict.after(ta); if (focus) ta.focus(); ta.oninput = () => result.note = ta.value.trim();
+        if (partage){ const l = document.createElement('label'); l.className = 'hc-partage'; l.innerHTML = '<input type="checkbox"> Montrer cette réponse à mes parents'; ta.after(l); l.firstChild.onchange = e => result.partage = e.target.checked; } };
+      // seul, on écrit au lieu de parler au groupe : le champ est déjà ouvert
+      const noteBtn = () => { if (solo) return noteField(false); const b = btn('Noter ma réponse', false, () => { b.remove(); noteField(true); }); };
       const moveLabel = () => card.move === 'saut' ? 'Bondir au prochain Élan →' : (typeof card.move === 'number' && card.move > 0) ? `Avancer de ${card.move} case${card.move>1?'s':''} →` : (typeof card.move === 'number' && card.move < 0) ? `Reculer de ${-card.move} case${card.move<-1?'s':''}` : null;
       const close = () => { clearInterval(timer); cancelAnimationFrame(raf); layer.removeEventListener('pointermove', onMove); hcStage.classList.remove('show'); hcStage.classList.add('leave');
         document.body.classList.remove('card-open'); setTimeout(() => { layer.classList.remove('open'); hcStage.classList.remove('leave'); hcStage.innerHTML = ''; resolve(result); }, reduced.on ? 150 : 480); };
@@ -130,7 +137,7 @@ function createCards({ scene, camera, fx, stage, reduced }){
         setTimeout(() => { hc.classList.add('hint'); verdict.innerHTML = `<b class="hint">${timeout ? 'Temps écoulé — ' : 'Pas tout à fait — '}indice débloqué</b><p>${esc(card.correction)}</p>`; verdict.classList.add('show'); reveal(); float('+' + XP.quizHint + ' XP · indice', 'soft'); btn('Continuer →', true, close).focus(); }, reduced.on ? 100 : 950); }
       function onTimeout(){ if (type === 'quiz' && !answered){ answered = true; mark(-1); hint(true); } }
       function mark(pick){ hc.querySelectorAll('.hc-opt').forEach(o => { o.disabled = true; const ok = card.qcm ? +o.dataset.i === card.answerIdx : o.dataset.v === card.answer; o.classList.add(ok ? 'good' : (o === pick ? 'bad' : 'dim')); }); }
-      if (type === 'quiz') hc.querySelectorAll('.hc-opt').forEach(o => o.onclick = () => { if (answered) return; answered = true; clearInterval(timer);
+      if (type === 'quiz') hc.querySelectorAll('.hc-opt').forEach(o => o.onclick = () => { if (answered) return; answered = true; clearInterval(timer); result.choix = card.qcm ? o.dataset.i : o.dataset.v;
         const ok = card.qcm ? +o.dataset.i === card.answerIdx : o.dataset.v === card.answer; mark(o); ok ? good() : hint(false); });
       else {
         const L = moveLabel();

@@ -127,7 +127,7 @@ function measure(dt){
 $('#btn-motion').onclick = () => { reduced.on = !reduced.on; $('#btn-motion').classList.toggle('on', reduced.on); };
 $('#btn-motion').classList.toggle('on', reduced.on);
 $('#btn-tour').onclick = () => tour ? stopTour() : startTour();
-$('#btn-fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen?.();
+$('#btn-fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
 
 // ---------- HUD ----------
 const mm = $('#minimap');
@@ -169,7 +169,9 @@ addEventListener('keydown', e => { if (e.target.closest && e.target.closest('inp
 const gc = $('#grain'), gx = gc.getContext('2d'), gimg = gx.createImageData(160, 90);
 function grain(){ const d = gimg.data; for (let i=0;i<d.length;i+=4){ const v = Math.random()*255; d[i]=d[i+1]=d[i+2]=v; d[i+3]=255; } gx.putImageData(gimg,0,0); }
 
-function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w/h;
+  // téléphone tenu droit : on élargit l'angle pour garder l'arbre et le pion dans l'image
+  camera.fov = w >= h ? 42 : Math.min(62, 42 + (1 - w/h)*32); camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage);
 
 let frame = 0, renderOverride = null, Tacc = 0; const hooks = [];
@@ -192,7 +194,9 @@ function tick(dt){
 }
 
 await document.fonts.load("900 40px 'Noto Serif KR'"); await document.fonts.load("700 20px 'Noto Sans KR'");
-const STYLE = window.ARBRE_STYLE || 'organique';
+// style du monde : ?style=cubique dans l'adresse ; le bouton « Style » recharge la page dans l'autre style
+const params = new URLSearchParams(location.search), STYLE = params.get('style') === 'cubique' ? 'cubique' : 'organique';
+{ const autre = STYLE === 'cubique' ? 'organique' : 'cubique'; params.set('style', autre); $('#btn-style').href = '?' + params; $('#btn-style small').textContent = STYLE === 'cubique' ? 'Cubique → Organique' : 'Organique → Cubique'; }
 W = STYLE === 'cubique' ? buildVoxelWorld(scene) : buildWorld(scene);
 if (TABLET){ try { mergeStatic(scene, W, camera); } catch (e){ console.warn('fusion du décor ignorée', e); } }
 autoLow = TABLET; setLow(TABLET); resize(); grain();

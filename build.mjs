@@ -11,7 +11,7 @@ const { outputFiles } = await build({
 // « </script » dans une chaîne fermerait la balise
 const js = outputFiles[0].text.replaceAll('</script', '<\\/script');
 
-let css = await text('style.css');
+let css = await text('style.css') + await text('ecrans.css');
 for (const [, file] of css.matchAll(/url\("(fonts\/[^"]+)"\)/g))
   css = css.replace(file, 'data:font/woff2;base64,' + (await readFile(src(file))).toString('base64'));
 
