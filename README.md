@@ -32,6 +32,8 @@ npm test        # vérifie les règles, les cartes, le bilan et la sauvegarde
 - **Hors de l'application** : la porte pose une question. Rien n'est enregistré ni envoyé ; le bilan se garde en PDF.
 - **Dans Educ'Orizon**, quand le jeu est servi à l'adresse `/jeu` : la porte s'ouvre quand la mission est faite dans l'application, et la partie est enregistrée dans le compte du jeune. Le format est décrit dans `docs/EDUC-ORIZON.md` § 16 du dépôt `arbre-de-vie`. Une note n'est montrée aux parents que si le jeune coche la case.
 
+Dans l'application, l'invitation à contacter Arbre de Vie n'apparaît que si le compte rend `invitationArbreDeVie: true`. Hors de l'application, elle apparaît toujours.
+
 Les parties à plusieurs ne sont jamais enregistrées.
 
 Pour essayer avec une API locale : `http://localhost:…/?api=http://localhost:4000`. Cette option est ignorée partout ailleurs que sur `localhost`, pour qu'un lien piégé ne puisse pas envoyer les réponses d'un jeune sur un autre site.

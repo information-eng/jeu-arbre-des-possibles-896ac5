@@ -72,7 +72,7 @@ export function restaurer(donnees, cartes, univers = () => null){
     const c = cartes[r.carte]?.find(x => x.num === r.numero); if (!c) return [];
     return [{ type:r.carte, carte:{ ...c, type:r.carte }, good:!!r.juste, note:r.note, avis:r.carte === 'rencontre' && r.choix ? AVIS[+r.choix] : null, univers:r.carte === 'rencontre' ? univers(c.num) : null }];
   });
-  return { portes, journal, notes:journal.filter(j => j.note).map(j => ({ type:j.type, note:j.note })),
+  return { portes, journal, invitation:donnees.invitationArbreDeVie === true, notes:journal.filter(j => j.note).map(j => ({ type:j.type, note:j.note })),
     etat:g && { pos:Math.min(g.position, ferme * PAR_ETAGE + PAR_ETAGE - 1, CASES - 1), xp:g.xp, seeds:g.graines, skills:{ ...g.talents }, spent:Object.values(g.talents).reduce((a, b) => a + b, 0), badges:new Set(g.badges), stats:{ ...g.compteurs } },
     personnage:g?.personnage && { avatar:g.personnage.avatar, colorId:g.personnage.couleur, accessory:g.personnage.accessoire, pet:g.personnage.compagnon } };
 }

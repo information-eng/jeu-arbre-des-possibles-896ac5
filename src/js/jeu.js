@@ -29,7 +29,8 @@ function start(){
   const cine = createCinema({ renderer:A.renderer, stage:document.getElementById('stage'), reduced, setRender:A.setRender });
   const sp = createSpecials({ A, W, fx, stage:document.getElementById('stage'), reduced });
   const prog = createProgression({ stage:document.getElementById('stage'), onLevel:p => { fx.burst(p.pawn.group.position.clone().add(new THREE.Vector3(0,1,0)), '#FFD58A', 40); p.pawn.emote('joie', 1.4); } });
-  const stageEl = document.getElementById('stage'), porte = creerPorte({ stage:stageEl, reduced }), ecranBilan = creerEcranBilan({ stage:stageEl, reduced });
+  const stageEl = document.getElementById('stage'), // dans l'application, le compte dit si le jeune est suivi par Arbre de Vie ; sans réponse de sa part, pas d'invitation
+    inviter = () => !base || !!partie?.invitation, porte = creerPorte({ stage:stageEl, reduced, inviter }), ecranBilan = creerEcranBilan({ stage:stageEl, reduced, inviter });
   // dans l'application Educ'Orizon : la partie en solo est reprise et enregistrée ; ailleurs, compte vaut null
   const base = adresseApi(location); let compte = null, partie = null, avis = '';
   const enregistre = () => G.solo && compte;

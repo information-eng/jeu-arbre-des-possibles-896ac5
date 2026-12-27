@@ -53,6 +53,7 @@ test('la partie reprend où elle en était, jamais au-delà d’une porte fermé
   assert.equal(r.etat.pos, 20); assert.equal(r.etat.spent, 3); assert.deepEqual([...r.portes], [0, 1]); assert.equal(r.journal.length, 1); assert.equal(r.journal[0].avis, 'oui'); assert.equal(r.personnage.pet, 'p');
   assert.equal(restaurer({ progression:{ ...progression, position:40 }, portes, reponses }, CARDS_DATA).etat.pos, 23);
   assert.equal(restaurer({ progression:null, portes, reponses:[] }, CARDS_DATA).etat, null);
+  assert.equal(r.invitation, false); assert.equal(restaurer({ progression, portes, reponses, invitationArbreDeVie:true }, CARDS_DATA).invitation, true);
 });
 test('l’arbre du compte ne montre que ce qui est rempli', () => {
   const a = arbreDuCompte({ profil:{ classe:'3', matieresPreferees:['M'], pointsForts:[] }, referentiel:{ elements:[{ code:'3', libelle:'Troisième' }, { code:'M', libelle:'Maths' }] }, experiences:null, favoris:[{ libelle:'Boulanger', nomCourt:null, piste:true, note:'J’aime le pain' }], etudes:[], actions:[{ titre:'Stage', echeance:'2027-01-12', fait:false }] });

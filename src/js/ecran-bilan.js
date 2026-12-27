@@ -25,7 +25,7 @@ function restes(b){
   return blocs.length ? `<div class="bi-restes">${blocs.join('')}</div>` : '';
 }
 
-export function creerEcranBilan({ stage, reduced }){
+export function creerEcranBilan({ stage, reduced, inviter = () => true }){
   const root = document.createElement('div'); root.id = 'bilan'; root.className = 'ecran'; root.hidden = true;
   root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'bi-titre'); document.body.appendChild(root);
   root.addEventListener('keydown', e => e.stopPropagation());
@@ -43,9 +43,9 @@ export function creerEcranBilan({ stage, reduced }){
       ${solo ? '' : '<p class="bi-seul">Pour faire pousser ton propre arbre, relance le jeu en choisissant « Seul ».</p>'}
       <div class="bi-actions"><button type="button" class="bi-imprimer">Imprimer ou garder en PDF</button><button type="button" class="bi-rejouer">Nouvelle partie</button></div>
       <p class="bi-detail bi-alerte" aria-live="polite">${compte ? compte.enregistre() ? `Ton arbre est enregistré dans ton compte. <a href="${ACCUEIL}">Retour à l’accueil</a>` : 'La connexion est perdue : garde ton bilan en PDF avant de quitter cette page.' : 'Rien n’est enregistré : garde ton bilan avant de quitter cette page.'}</p></div>
-      <section class="bi-parents"><div><h2>Pour tes parents</h2><p>Ce jeu ouvre des pistes. Arbre de Vie peut accompagner la suite.</p>
+      ${inviter() ? `<section class="bi-parents"><div><h2>Pour tes parents</h2><p>Ce jeu ouvre des pistes. Arbre de Vie peut accompagner la suite.</p>
         <ul>${PRESTATIONS.map(x => `<li><b>${x.nom}</b><span>${x.pour}</span></li>`).join('')}</ul>
-        <a class="bi-contact" href="${mail}">Écrire à Arbre de Vie</a><p class="bi-adresse">${CONTACT.mail}</p></div></section>`);
+        <a class="bi-contact" href="${mail}">Écrire à Arbre de Vie</a><p class="bi-adresse">${CONTACT.mail}</p></div></section>` : ''}`);
     root.querySelectorAll('.bi-joueurs button').forEach(x => x.onclick = () => { afficher(joueurs, solo, compte, +x.dataset.k); root.querySelector(`[data-k="${x.dataset.k}"]`).focus(); });
     root.querySelector('.bi-imprimer').onclick = () => print();
     const rejouer = root.querySelector('.bi-rejouer');
