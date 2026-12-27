@@ -10,12 +10,15 @@ const $ = s => document.querySelector(s);
 const stage = $('#stage'), canvas = $('#gl');
 const reduced = { on: matchMedia('(prefers-reduced-motion: reduce)').matches };
 
-// tablette / téléphone : rendu allégé (échelle réduite, décor fusionné, 30 images par seconde)
+// tablette / téléphone : décor fusionné et 30 images par seconde ; la finesse part au maximum et baisse par paliers si l'appareil peine
 const TABLET = matchMedia('(pointer: coarse)').matches || /Android|iPad|iPhone|Mobile/i.test(navigator.userAgent) || /[?&]tablette=1/.test(location.search);
 if (TABLET) document.documentElement.classList.add('tablette');
-let lowScale = TABLET ? Math.min(devicePixelRatio, 1) : 1;
+let lowScale = 1;
+// paliers tactiles : [finesse au plus, ombres]. Jamais sous 1,25, où les pixels se voient.
+const PALIERS = [[2.5, true], [2.2, false], [1.7, false], [1.25, false]], PIXELS_MAX = 2.6e6; let palier = 0;
+const finesse = max => Math.max(1, Math.min(devicePixelRatio, max, Math.sqrt(PIXELS_MAX / Math.max(1, stage.clientWidth * stage.clientHeight))));
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !TABLET, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene();
@@ -106,11 +109,12 @@ controls.addEventListener('start', () => { fly = null; stopTour(); });
 // ---------- qualité ----------
 let quality = 'auto', low = false;
 function setLow(v){
-  low = v; renderer.setPixelRatio(v ? lowScale : Math.min(devicePixelRatio, 2));
-  renderer.shadowMap.enabled = !v; sun.castShadow = !v; sun.shadow.mapSize.set(v?512:2048, v?512:2048);
+  low = v; const [max, ombresTactiles] = PALIERS[palier], ombres = TABLET ? ombresTactiles : !v, carte = TABLET ? 1024 : v ? 512 : 2048;
+  renderer.setPixelRatio(TABLET ? finesse(max) : v ? lowScale : Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = ombres; sun.castShadow = ombres; sun.shadow.mapSize.set(carte, carte);
   if (sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; }
   scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); });
-  W && W.setParticleDensity(v ? (TABLET ? .25 : .45) : 1);
+  W && W.setParticleDensity(TABLET ? .45 : v ? .45 : 1);
   particleMats.forEach(m => m.uniforms.uPR.value = renderer.getPixelRatio());
   $('#q-label').textContent = quality === 'auto' ? `Auto · ${v?'basse':'haute'}` : (v ? 'Basse' : 'Haute');
   resize();
@@ -118,15 +122,21 @@ function setLow(v){
 $('#btn-q').onclick = () => { quality = quality==='auto' ? 'haute' : quality==='haute' ? 'basse' : 'auto'; setLow(quality==='basse' || (quality==='auto' && autoLow)); };
 let autoLow = false, fpsN = 0, fpsT = 0;
 function measure(dt){
+  if (TABLET){ // toute la partie : certaines vues sont plus lourdes que d'autres
+    if (quality !== 'auto' || palier === PALIERS.length - 1) return;
+    fpsN++; if (fpsN > 30) fpsT += dt;
+    if (fpsN === 120){ const lent = fpsT/90 > 1/22; fpsN = 0; fpsT = 0; if (lent){ palier++; setLow(true); } }
+    return; }
   if (quality !== 'auto' || fpsN > 150) return;
   fpsN++; if (fpsN > 30){ fpsT += dt; if (fpsN === 150){ const avg = fpsT/120;
     if (!low && avg > 1/42){ autoLow = true; setLow(true); fpsN = 0; fpsT = 0; }
-    else if (low && avg > (TABLET ? 1/24 : 1/34) && lowScale > .55){ lowScale = Math.max(.55, +(lowScale - .15).toFixed(2)); setLow(true); fpsN = 0; fpsT = 0; } } }
+    else if (low && avg > 1/34 && lowScale > .55){ lowScale = Math.max(.55, +(lowScale - .15).toFixed(2)); setLow(true); fpsN = 0; fpsT = 0; } } }
 }
 
 $('#btn-motion').onclick = () => { reduced.on = !reduced.on; $('#btn-motion').classList.toggle('on', reduced.on); };
 $('#btn-motion').classList.toggle('on', reduced.on);
 $('#btn-tour').onclick = () => tour ? stopTour() : startTour();
+$('#btn-fs').hidden = !document.fullscreenEnabled; // absent sur iPhone
 $('#btn-fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
 
 // ---------- HUD ----------
@@ -169,9 +179,14 @@ addEventListener('keydown', e => { if (e.target.closest && e.target.closest('inp
 const gc = $('#grain'), gx = gc.getContext('2d'), gimg = gx.createImageData(160, 90);
 function grain(){ const d = gimg.data; for (let i=0;i<d.length;i+=4){ const v = Math.random()*255; d[i]=d[i+1]=d[i+2]=v; d[i+3]=255; } gx.putImageData(gimg,0,0); }
 
-function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w/h;
+// décale l'image pour que le sujet reste au centre de la partie visible, à côté ou au-dessus d'un panneau (part de la largeur et de la hauteur)
+const decal = { x:0, y:0, bx:0, by:0 };
+function cadrer(w, h){ if (decal.x || decal.y) camera.setViewOffset(w, h, decal.x*w, decal.y*h, w, h); else if (camera.view) camera.clearViewOffset(); }
+function stepDecal(dt){ const { x, y, bx, by } = decal; if (x === bx && y === by) return;
+  const k = reduced.on ? 1 : Math.min(1, dt*3.5), va = (a, b) => Math.abs(b - a) < .001 ? b : a + (b - a)*k; decal.x = va(x, bx); decal.y = va(y, by); cadrer(stage.clientWidth, stage.clientHeight); }
+function resize(){ const w = stage.clientWidth, h = stage.clientHeight; if (TABLET) renderer.setPixelRatio(finesse(PALIERS[palier][0])); renderer.setSize(w, h, false); camera.aspect = w/h;
   // téléphone tenu droit : on élargit l'angle pour garder l'arbre et le pion dans l'image
-  camera.fov = w >= h ? 42 : Math.min(62, 42 + (1 - w/h)*32); camera.updateProjectionMatrix(); }
+  camera.fov = w >= h ? 42 : Math.min(62, 42 + (1 - w/h)*32); camera.updateProjectionMatrix(); cadrer(w, h); }
 new ResizeObserver(resize).observe(stage);
 
 let frame = 0, renderOverride = null, Tacc = 0; const hooks = [];
@@ -183,7 +198,7 @@ function loop(){
 }
 function tick(dt){
   Tacc += dt; const t = Tacc * (reduced.on ? 0.35 : 1);
-  measure(dt); stepFly(dt); stepTour(dt);
+  measure(dt); stepDecal(dt); stepFly(dt); stepTour(dt);
   controls.target.y = THREE.MathUtils.clamp(controls.target.y, -1, 66);
   const tr = Math.hypot(controls.target.x, controls.target.z); if (tr > 22) { controls.target.x *= 22/tr; controls.target.z *= 22/tr; }
   controls.update(); resolve(camera.position, 1.1, M_WORLD, { lift:1.4 }); sky.position.copy(camera.position);
@@ -200,10 +215,9 @@ const params = new URLSearchParams(location.search), STYLE = params.get('style')
 W = STYLE === 'cubique' ? buildVoxelWorld(scene) : buildWorld(scene);
 if (TABLET){ try { mergeStatic(scene, W, camera); } catch (e){ console.warn('fusion du décor ignorée', e); } }
 autoLow = TABLET; setLow(TABLET); resize(); grain();
-// intro : plongée depuis le ciel vers les racines
-camera.position.set(40, 80, 40); controls.target.set(0, 40, 0);
-goBiome(0, 4.2);
+// départ dans le ciel ; l'écran d'ouverture descend ensuite sur l'arbre entier
+camera.position.set(40, 90, 60); controls.target.set(0, 44, 0);
 $('#loader').classList.add('done');
 loop();
-window.ArbreMonde = { goBiome, goTile, startTour, stopTour, flyTo, cancelCam:() => { fly = null; stopTour(); }, isFlying:() => !!fly, onFrame:f => hooks.push(f), setRender:f => { renderOverride = f; }, __step:tick, scene, camera, renderer, controls, W, reduced };
+window.ArbreMonde = { goBiome, goTile, startTour, stopTour, flyTo, cancelCam:() => { fly = null; stopTour(); }, isFlying:() => !!fly, onFrame:f => hooks.push(f), decaler:(x, y) => { decal.bx = x; decal.by = y; }, setRender:f => { renderOverride = f; }, __step:tick, scene, camera, renderer, controls, W, reduced };
 dispatchEvent(new Event('arbremonde:ready'));

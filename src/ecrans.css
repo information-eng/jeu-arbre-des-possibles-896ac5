@@ -110,15 +110,6 @@ a.po-suite{display:flex;align-items:center;justify-content:center;padding:0 24px
   .bi-parents{margin-top:32px;border-top:2px solid #0f3d30;padding-top:16px}
 }
 
-/* Mise en place : seul ou à plusieurs */
-.su-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#e6dfcd;border-radius:14px;padding:4px}
-.su-mode button{font:inherit;font-weight:700;font-size:16px;min-height:48px;border:0;border-radius:11px;background:transparent;color:var(--ink);cursor:pointer}
-.su-mode button[aria-pressed=true]{background:var(--blue);color:#fff}
-.su-note{font-size:14px;line-height:1.4;color:var(--graphite)}
-.su-tabs[hidden]{display:none}
-#setup :is(button,input):focus-visible,#turn button:focus-visible,.hc button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-body.solo #chips{display:none}body.solo #prog{border-bottom:0}
-
 /* Cartes : avis sur un métier, champ de réponse */
 .hc-avis{display:flex;flex-wrap:wrap;gap:1cqh;align-items:center;font-size:1.9cqh}
 .hc-avis span{flex-basis:100%;font-weight:700}
@@ -129,18 +120,94 @@ body.solo #chips{display:none}body.solo #prog{border-bottom:0}
 
 /* « body » devant certains sélecteurs : les modules du jeu injectent leurs styles après cette feuille.
    Téléphone : le jeu prend tout l'écran au lieu du cadre 16/9 */
+/* Habillage du jeu : la même charte que les portes et le bilan. Bandes vert nuit posées aux bords de l'image,
+   pas de cartes flottantes. « !important » : les modules du jeu injectent leurs propres polices après cette feuille. */
+#stage{--nuit:#0f3d30;--soleil:#f4c542;--encre:#172b4d;--doux:#cfe5d6;--trait:#6f9a88}
+#stage,#stage *{font-family:Rubik,sans-serif!important}
+#vignette,#grain,#minimap,#brand,#legend,#hint,body.setup-on #biome-card,body.in-game #biome-card,body.in-game #btn-cine,#btn-q small{display:none!important}
+/* .99 : un bandeau totalement opaque fait mal recadrer le canevas par le rendu logiciel de Chrome (bande noire en bas) */
+#stage .card{background:rgb(15 61 48/.99);color:#fff;border-radius:0;box-shadow:none;backdrop-filter:none}
+#stage :is(#setup,#turn,#prog,#ruban,#controls,#tree,#cine-pop) :is(button,input,a):focus-visible{outline:3px solid #fff;outline-offset:3px}
+#stage :is(button,a){letter-spacing:0;text-transform:none}
+#loader{background:var(--nuit)}#loader h2{color:#fff;font-weight:700}#loader p{color:var(--doux);letter-spacing:0;text-transform:none;font-size:17px;font-weight:500}
+
+/* ouverture et choix du personnage */
+#setup{z-index:12;padding:32px;gap:16px;top:0;bottom:0;right:0;width:min(42cqw,520px);justify-content:center;transform:none}
+#setup:not(.ouvre){justify-content:flex-start}
+.ou-corps h1{font-size:clamp(40px,4.6cqw,64px);line-height:1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.ou-corps p{margin-top:16px;font-size:17px;line-height:26px;font-weight:500;color:var(--doux);max-width:36ch}
+.ou-choix{display:grid;gap:12px;margin-top:16px}
+.ou-choix button,#setup .su-go,#stage #btn-roll{font-size:17px;font-weight:700;min-height:56px;border-radius:14px;border:0;padding:0 24px;cursor:pointer;background:var(--soleil);color:var(--encre);box-shadow:none}
+.ou-choix .ou-groupe{background:none;border:2px solid var(--trait);color:#fff}
+.ou-groupe small{font-size:14px;font-weight:500;color:var(--doux);margin-left:8px}
+.su-body{gap:20px;padding:4px}
+#setup .su-head{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center}
+#setup h2{font-size:30px;line-height:34px;font-weight:700;margin:0}
+.su-retour{background:none;border:0;color:#fff;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px;min-height:48px;cursor:pointer}
+.su-tabs[hidden]{display:none}
+.su-tab{min-height:48px;background:none;border:2px solid var(--trait);border-radius:14px;color:#fff;font-size:15px;font-weight:600}.su-tab.on{background:#fff;border-color:#fff;color:var(--nuit)}
+.su-lbl{letter-spacing:0;text-transform:none;font-size:15px;color:var(--doux);font-weight:500}
+.su-lbl input{min-height:52px;border-radius:14px;border:2px solid var(--trait);background:none;color:#fff;font-size:20px;font-weight:600;padding:0 16px;user-select:text}
+.su-lbl input::placeholder{color:#a9c6b6}.su-lbl input:focus{border-color:#fff}
+.su-onglets{display:flex;gap:4px 20px;flex-wrap:wrap}
+.su-onglets button{min-height:48px;background:none;border:0;border-bottom:3px solid transparent;color:var(--doux);font-size:16px;font-weight:600;cursor:pointer;padding:0}
+.su-onglets button[aria-pressed=true]{color:#fff;border-color:var(--soleil)}
+.su-grid{gap:8px}.su-opt{min-height:52px;border-radius:14px;background:none;border:2px solid var(--trait);color:#fff;font-size:15px;font-weight:600;line-height:1.15}
+.su-opt:hover{border-color:#fff}.su-opt[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--nuit)}
+.su-colors{gap:14px;padding:4px}.su-col{width:46px;height:46px;border:0;box-shadow:none}.su-col.on{box-shadow:0 0 0 3px var(--nuit),0 0 0 6px #fff}
+.su-foot{border:0;margin:0;padding-top:8px}.su-foot .su-go{flex:1}.su-del{color:#fff;font-size:15px;text-decoration:underline;min-height:48px;padding-right:16px}
+
+/* pendant la partie : l'arbre qui pousse en haut, le tour de jeu en bas */
+#stage #game-hud{left:0;right:0;top:0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;padding:max(8px,env(safe-area-inset-top)) 32px 8px;column-gap:32px}
+#ruban{display:flex;gap:4px}
+#ruban button{width:62px;height:56px;padding:2px;background:none;border:0;cursor:pointer;position:relative}
+#ruban svg{width:100%;height:100%;display:block}
+#ruban .ici::after{content:'';position:absolute;left:12px;right:12px;bottom:-4px;height:3px;background:var(--soleil)}
+#stage #prog{grid-column:3;border:0;width:auto;min-width:0;padding:0;background:none;gap:24px;flex-direction:row;align-items:center}
+#stage #prog>*{flex:none}#stage .pg-badges{display:none}
+#stage .pg-who b{font-size:17px;font-weight:700}#stage .pg-lv{background:none;color:var(--doux);padding:0;font-size:14px;letter-spacing:0;text-transform:none}
+#stage .pg-xp{width:130px}#stage .pg-xp small{font-size:14px;color:var(--doux);font-weight:500}#stage .pg-xp small span:last-child{display:none}
+#stage .pg-bar{background:#315c4d;height:6px}#stage .pg-bar b{background:var(--soleil)}
+#stage .pg-seeds small{font-size:14px;color:var(--doux)}
+#stage .pg-row{gap:16px}#stage #pg-tal{background:none;box-shadow:inset 0 0 0 2px var(--trait);color:#fff;border-radius:14px;min-height:48px;font-size:15px;font-weight:600}
+#stage #pg-tal em{background:var(--soleil);color:var(--encre)}
+#stage .pg-note{background:var(--nuit);border-radius:14px;box-shadow:none}#stage .pg-note small{font-size:14px;letter-spacing:0;text-transform:none;color:var(--soleil)}#stage .pg-note i{font-size:14px;color:var(--doux)}
+#stage #pg-feed{top:96px}
+#chips{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;gap:4px;padding:4px 0 0}
+#stage .chip{padding:8px 12px;border-radius:14px;color:#fff;font-size:15px}#stage .chip small{color:var(--doux);font-size:14px}#stage .chip.on{background:#fff;color:var(--nuit);box-shadow:none}#stage .chip.on small{color:#2f5a4c}
+body.solo #chips{display:none}
+#stage #controls{top:auto;bottom:0;right:0;padding:4px 12px}
+body.in-game #stage #controls{top:auto}
+#stage #controls :is(button,a){background:none;color:#fff;font-size:14px;min-height:48px;padding:0 12px}#stage #controls .on{color:var(--soleil)}
+#stage #biome-card{left:0;bottom:0;padding:16px 32px;max-width:320px}#biome-card::before{display:none}
+#bc-num{display:none}#stage #bc-name{font-size:24px;font-weight:700}#stage #bc-theme{font-size:15px;color:var(--soleil);font-weight:600}#stage #bc-lieu{font-size:14px;color:var(--doux)}
+#stage #turn{bottom:0;width:min(560px,46cqw);padding:20px 24px;justify-content:space-between}
+#turn::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(var(--soleil),var(--soleil)) 0/calc(var(--fait,0)*100%) 100% no-repeat #315c4d;transition:background-size .6s}
+#turn-dot{display:none}#turn-txt{gap:2px;white-space:normal}
+#stage #turn-txt small{font-size:14px;letter-spacing:0;text-transform:none;color:var(--doux);font-weight:500}#stage #turn-name{font-size:24px;font-weight:700;line-height:1.1}#stage #turn-hint{font-size:15px;color:var(--doux)}
+#stage #btn-roll{flex:none}#btn-roll kbd{border-color:var(--encre)}
+#stage #toast{background:var(--nuit);border-radius:14px}#stage #bigroll{font-weight:800;color:#fff;text-shadow:none;-webkit-text-stroke:0}
+
+/* talents */
+#stage .tr-card{border-radius:0;gap:24px}#stage .tr-head small,#stage .tr-lvls{display:none}#stage .tr-head h2{font-size:30px;font-weight:700}
+#stage .tr-col{background:none;border-radius:0;border-top:3px solid var(--bc);padding:12px 0 0}#stage .tr-col h3{color:#fff;font-size:20px;font-weight:700}#stage .tr-col>small{font-size:14px;letter-spacing:0;text-transform:none;color:var(--doux)}
+#stage .tr-node{background:none;color:#fff;border-color:var(--trait);border-radius:14px}#stage .tr-node em{font-size:14px;color:var(--doux)}#stage .tr-node b{font-size:15px}
+#stage .tr-node.own{background:#fff;color:var(--nuit)}#stage .tr-node.own em{color:#2f5a4c}#stage .tr-node.can{border-color:var(--soleil)}#stage .tr-node.can:hover{background:#1b4c3d}#stage .tr-node.can i{color:var(--nuit)}#stage .tr-node.lock{opacity:.7}
+#stage .tr-foot{border-color:#315c4d}#stage .tr-bdg div{font-size:14px;color:var(--doux)}#stage .tr-bdg div.on{color:#fff}
+#stage .tr-close{background:var(--soleil);color:var(--encre);border-radius:14px;min-height:52px}#stage .tr-pts b{background:var(--soleil);color:var(--encre)}#stage .tr-pts.zero b{background:#315c4d;color:#fff}
+
+/* cartes du jeu */
+#stage .hc{border-radius:20px;box-shadow:none}#stage .hc-in{background:#fff;border-radius:13px}
+#stage .hc-foil{opacity:.16}#stage .hc-type{font-weight:800}#stage .hc-quote,#stage .hc-vf .hc-opt{font-weight:700}
+#stage .hc-top{letter-spacing:0}#stage .hc-top span:first-child,#stage .hc-pied{display:none}#stage .hc-foot{border:0}
+#stage .hc-opt{background:#e6f0e9}#stage .hc-opt.good{background:#cfe8d8}#stage .hc-opt.bad{background:#f6e0cc}
+#stage .hc-btn{border-radius:14px}#stage .hc-btn.primary{background:var(--nuit);border-color:var(--nuit)}#stage .hc-avis button[aria-pressed=true]{background:var(--nuit);border-color:var(--nuit)}
+#finale .fn-k,#stage .cn-kick{letter-spacing:0!important;text-transform:none!important}#finale .fn-t{font-weight:800!important}
+#stage .fn-go{background:var(--soleil)!important;color:var(--encre)!important;border-radius:14px!important;min-height:52px!important}
+#stage .fn-pass li{border-radius:0!important;background:var(--nuit)!important;border:0!important;font-size:15px!important}
+
 @media (max-width:700px),(max-height:500px){
   #stage{width:100vw;height:100vh;height:100dvh}
-  #brand,#hint,#legend,#biome-card,body.in-game #btn-q,body.in-game #btn-cine,body.in-game #btn-motion,#vignette{display:none}
-  .su-tab,.su-opt{min-height:44px}.su-col{width:40px;height:40px}
-  #game-hud{left:12px;top:max(12px,env(safe-area-inset-top))}
-  #prog{width:210px;min-width:0;gap:8px;padding:10px 12px}
-  body .pg-badges,body .pg-xp small span:last-child{display:none}
-  .chip{padding:4px 10px 4px 8px}
-  body.in-game #controls{right:12px;top:max(12px,env(safe-area-inset-top))}
-  #minimap{right:8px;padding:4px}.mm-txt{display:none}.mm-item{padding:0 14px}.mm-item:not(:last-child)::after{left:calc(50% - 1px)}
-  #turn{bottom:max(16px,env(safe-area-inset-bottom));width:min(420px,calc(100vw - 24px));justify-content:space-between}
-  #turn-dot,#btn-roll kbd{display:none}
   .tr-card{padding:16px;max-height:94dvh}
   #pg-feed{top:150px;width:calc(100vw - 24px)}
   /* cartes : tailles fixes, lisibles à toute hauteur d'écran */
@@ -160,12 +227,25 @@ body.solo #chips{display:none}body.solo #prog{border-bottom:0}
   .cn-cap .cn-row{min-height:90px}body .cn-cap .cn-row>*{white-space:normal;right:0}body .cn-tag{display:none}body .cn-skip{font-size:15px;padding:0 16px;right:16px;top:max(16px,env(safe-area-inset-top))}body .cn-skip kbd,.fn-go kbd{display:none!important}
   #finale .fn-card{width:calc(100vw - 32px);max-width:480px;padding:24px 20px}
   #finale .fn-pass{width:calc(100vw - 32px)}
+  /* bandes pleine largeur : l'arbre en haut, l'action en bas */
+  #biome-card,body.in-game #btn-q,body.in-game #btn-cine,body.in-game #btn-motion{display:none!important}
+  #stage #setup{left:0;right:0;width:auto;min-width:0;top:auto;bottom:0;padding:24px 20px max(20px,env(safe-area-inset-bottom));max-height:62dvh}
+  #setup.ouvre{padding-top:28px}
+  #stage #game-hud{grid-template-columns:1fr;padding:max(6px,env(safe-area-inset-top)) 12px 8px;row-gap:4px}
+  #ruban{justify-content:space-between;gap:0}#ruban button{width:16%;max-width:62px;height:52px}
+  #stage #prog{grid-column:1;justify-content:space-between;gap:12px}#stage .pg-who,#stage .pg-xp{display:none}
+  #stage #prog .pg-row{gap:16px}#stage #prog .pg-row:first-child{order:0}#stage .pg-row:nth-of-type(3){flex:1;justify-content:space-between}
+  body.in-game #stage #controls{top:calc(max(6px,env(safe-area-inset-top)) + 118px);bottom:auto;padding:0}
+  #stage #turn{left:0;right:0;width:auto;transform:translateY(20px);padding:20px 20px max(20px,env(safe-area-inset-bottom))}#stage #turn.show{transform:none}
+  #stage .chip{padding:6px 10px}#stage .chip small{display:none}
+  #btn-roll kbd{display:none}#stage #pg-feed{top:136px}
 }
-@media (max-width:700px) and (orientation:portrait){
-  #setup{left:12px;right:12px;width:auto;min-width:0;top:auto;bottom:max(12px,env(safe-area-inset-bottom));max-height:54dvh;transform:translateY(20px)}
+@media (max-width:950px) and (max-height:500px){
+  #stage #setup{left:auto;width:48vw;top:0;max-height:none;padding:12px 20px}#setup h1{font-size:32px}.ou-corps p{margin-top:8px}.ou-choix{margin-top:4px}
+  #stage #game-hud{right:auto;width:52vw;row-gap:0}#stage #turn{left:auto;width:44vw;padding:14px 16px}body.in-game #stage #controls{top:0}
 }
 @media (max-height:500px){
-  #setup{top:8px;bottom:8px;right:8px}body #pg-feed{top:12px}
   .hc-head{padding:8px 16px}.hc-type{font-size:24px}
   #finale .fn-card{bottom:12px;padding:14px 20px;gap:8px}
 }
+@media (max-height:500px){.ecran h2{font-size:26px;line-height:30px}.po-corps{padding-top:16px;gap:16px}}

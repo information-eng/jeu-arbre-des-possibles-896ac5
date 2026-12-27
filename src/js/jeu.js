@@ -3,6 +3,8 @@ import { CARDS_DATA } from '../data/cartes.js';
 import { UNIVERS, ETAGES } from '../data/etages.js';
 import { borner, etageDe, estPorte } from './regles.js';
 import { creerPorte } from './porte.js';
+import { creerPortesMonde } from './portes-monde.js';
+import { creerRuban } from './ruban.js';
 import { creerEcranBilan } from './ecran-bilan.js';
 import { adresseApi, creerSauvegarde, restaurer, lireArbre } from './sauvegarde.js';
 import { ACCUEIL } from '../data/application.js';
@@ -32,7 +34,8 @@ function start(){
   const base = adresseApi(location); let compte = null, partie = null, avis = '';
   const enregistre = () => G.solo && compte;
   const etatCompte = e => toast(e === 'enregistre' ? 'Ta partie est de nouveau enregistrée.' : e === 'attente' ? 'Connexion perdue. Ta partie sera enregistrée à son retour.' : 'Tu n’es plus connecté à ton compte. La suite n’est pas enregistrée.', 5000);
-  const G = { phase:'intro', players:[], cur:0, edit:0, solo:true };
+  const portesMonde = creerPortesMonde({ scene, W, TA, tileR, reduced }), ruban = creerRuban({ hud:document.getElementById('game-hud'), aller:A.goBiome });
+  const G = { phase:'intro', players:[], cur:0, edit:0, solo:true, onglet:'avatar' };
   const v3 = (x,y,z) => new THREE.Vector3(x,y,z);
   const PAWN_S = .74;
 
@@ -51,7 +54,7 @@ function start(){
   const drive = (pos, tgt, k=2) => { A.cancelCam(); camMode = 'drive'; camGoal.pos.copy(pos); camGoal.tgt.copy(tgt); camGoal.k = k; controls.enabled = false; };
   const release = () => { camMode = null; controls.enabled = true; };
   function viewLocker(){ const c = lockerPos(G.edit, G.players.length);
-    if (camera.aspect < 1) return A.flyTo(v3(Math.cos(.04)*19.5, c.y + 1.2, Math.sin(.04)*19.5), v3(c.x, c.y - 2.1, c.z), 1.4); // téléphone : le pion au-dessus du panneau
+    camera.aspect < 1 ? A.decaler(0, .27) : A.decaler(.2, 0);
     A.flyTo(v3(Math.cos(.04)*19.5, c.y + 2.2, Math.sin(.04)*19.5), v3(c.x, c.y + .8, c.z), 1.4); }
   function viewPawn(p, dur=1.6){ const i = p.pos, a = TA(i) + .32, r = tileR(i) + 11, pp = p.pawn.group.position; A.flyTo(v3(Math.cos(a)*r, pp.y + 5.5, Math.sin(a)*r), pp.clone().add(v3(0,.6,0)), dur); }
 
@@ -65,36 +68,51 @@ function start(){
   function setMode(solo){ if (G.solo === solo) return; G.solo = solo;
     if (solo){ while (G.players.length > 1) retirer(1); G.edit = 0; layoutLocker(); }
     else addPlayer();
-    G.players.forEach((p,k) => { p.solo = solo; if (!p.nomme){ p.name = nomDefaut(k); updatePawn(p); } }); G.edit = 0; renderSetup(); viewLocker(); }
+    G.players.forEach((p,k) => { p.solo = solo; if (!p.nomme){ p.name = nomDefaut(k); updatePawn(p); } }); G.edit = 0; }
   function removePlayer(k){ if (G.players.length <= 2) return; retirer(k);
     G.edit = Math.min(G.edit, G.players.length-1); layoutLocker(); renderSetup(); viewLocker(); }
   const layoutLocker = () => G.players.forEach((p,k) => p.pawn.place(lockerPos(k, G.players.length)));
   const updatePawn = p => { p.pawn.set({ name:p.name, avatar:p.avatar, colorId:p.colorId, accessory:p.accessory, pet:p.pet }); if (p.pawn.pet){ p.pawn.pet.scale.setScalar(PAWN_S); p.pawn.pet.position.copy(p.pawn.group.position); } };
 
-  // ---------- écran de mise en place ----------
+  // ---------- ouverture : l'arbre entier, et le choix de jouer seul ou à plusieurs ----------
   const setup = $('#setup');
+  function ouverture(){
+    const reprise = partie?.etat, fini = reprise && reprise.pos === LAST && partie.portes.has(5), p = G.players[0];
+    G.phase = 'ouverture'; setup.classList.add('ouvre'); document.body.classList.add('ouverture');
+    setup.innerHTML = `<div class="ou-corps"><h1>L’arbre des possibles</h1>
+      <p>${fini ? 'Tu as atteint le sommet. Ton bilan t’attend.' : reprise ? `Te revoilà ! Ton pion t’attend case ${reprise.pos + 1}, étage ${etageDe(reprise.pos) + 1} sur 6 : ${ETAGES[etageDe(reprise.pos)].nom}.` : `Grimpe, ouvre six portes, et repars avec ton arbre.${avis}`}</p></div>
+      <div class="ou-choix"><button type="button" class="ou-seul" data-solo="1">${fini ? 'Voir mon bilan' : reprise ? 'Reprendre ma partie' : 'Jouer seul'}</button><button type="button" class="ou-groupe" data-solo="">À plusieurs<small>de 2 à 6${compte ? ', sans enregistrer' : ''}</small></button></div>`;
+    controls.autoRotate = !reduced.on; controls.autoRotateSpeed = .5; vueArbre();
+    const suite = () => { controls.autoRotate = false; setup.classList.remove('ouvre'); document.body.classList.remove('ouverture'); };
+    setup.querySelector('.ou-seul').onclick = () => { setMode(true); suite();
+      if (fini){ setup.classList.remove('show'); document.body.classList.add('solo'); G.phase = 'over'; Object.assign(p, reprise, { portes:partie.portes, journal:partie.journal, notes:partie.notes }); return montrerBilan(); }
+      if (reprise) return startGame();
+      G.phase = 'setup'; renderSetup(); viewLocker(); };
+    setup.querySelector('.ou-groupe').onclick = () => { setMode(false); suite(); G.phase = 'setup'; renderSetup(); viewLocker(); };
+  }
+  // l'arbre du sol au fruit doré, dans la partie de l'image que le panneau ne couvre pas
+  function vueArbre(){ const portrait = camera.aspect < 1, r = portrait ? 84 : 82, y = 33; portrait ? A.decaler(0, .2) : A.decaler(.2, 0); A.flyTo(v3(Math.cos(.5)*r, y + 8, Math.sin(.5)*r), v3(0, y, 0), 2); }
+
+  // ---------- écran de mise en place ----------
   function renderSetup(){
     const p = G.players[G.edit], col = id => (COLORS.find(c => c.id === id) || COLORS[0]).hex;
     G.players.forEach((q,k) => q.pawn.setActive(k === G.edit));
-    const reprise = G.solo && partie?.etat, fini = reprise && partie.etat.pos === LAST && partie.portes.has(5);
-    setup.innerHTML = `<div class="su-body"><div class="su-head"><h2>${reprise ? 'Te revoilà !' : 'Qui entre dans l\'Arbre ?'}</h2></div>
-      <div class="su-mode" role="group" aria-label="Nombre de joueurs"><button type="button" data-solo="1" aria-pressed="${G.solo}">Seul</button><button type="button" data-solo="" aria-pressed="${!G.solo}">À plusieurs</button></div>
-      <p class="su-note">${!G.solo ? 'De 2 à 6 joueurs sur le même écran.' + (compte ? ' Cette partie n’est pas enregistrée.' : '') : fini ? 'Tu as atteint le sommet. Ton bilan t’attend.' : reprise ? `Ton pion t’attend case ${partie.etat.pos + 1}, étage ${etageDe(partie.etat.pos) + 1} sur 6 : ${ETAGES[etageDe(partie.etat.pos)].nom}.` : 'Six portes, six questions, et ton bilan au sommet.' + avis}</p>
+    setup.innerHTML = `<div class="su-body"><div class="su-head"><button type="button" class="su-retour">Retour</button><h2>${G.solo ? 'Qui es-tu ?' : 'Qui joue ?'}</h2></div>
       <div class="su-tabs"${G.solo ? ' hidden' : ''}>${G.players.map((q,k) => `<button class="su-tab${k===G.edit?' on':''}" data-k="${k}" style="--pc:${col(q.colorId)}"><i></i>${esc(q.name)}</button>`).join('')}
         ${G.players.length < 6 ? '<button class="su-tab su-add" id="su-add">+ Ajouter</button>' : ''}</div>
       <label class="su-lbl">Prénom<input id="su-name" maxlength="16" value="${p.nomme ? esc(p.name) : ''}" placeholder="${G.solo ? 'Ton prénom' : nomDefaut(G.edit)}" autocomplete="off"></label>
-      <div class="su-lbl">Avatar<div class="su-grid">${AVATARS.map(a => `<button class="su-opt${a.id===p.avatar?' on':''}" data-f="avatar" data-v="${a.id}">${a.name}</button>`).join('')}</div></div>
-      <div class="su-lbl">Couleur<div class="su-colors">${COLORS.map(c => `<button class="su-col${c.id===p.colorId?' on':''}" data-f="colorId" data-v="${c.id}" style="background:${c.hex}" aria-label="${c.name}"></button>`).join('')}</div></div>
-      <div class="su-lbl">Accessoire<div class="su-grid">${ACCESSORIES.map(a => `<button class="su-opt${a.id===p.accessory?' on':''}" data-f="accessory" data-v="${a.id}">${a.name}</button>`).join('')}</div></div>
-      <div class="su-lbl">Familier<div class="su-grid su-grid5">${PETS.map(a => `<button class="su-opt${a.id===p.pet?' on':''}" data-f="pet" data-v="${a.id}">${a.name}</button>`).join('')}</div></div>
-      </div><div class="su-foot">${G.players.length > 2 ? `<button class="su-del" id="su-del">Retirer ${esc(p.name)}</button>` : '<span></span>'}<button class="su-go" id="su-go">${fini ? 'Voir mon bilan' : reprise ? 'Reprendre ma partie' : 'Entrer dans l\'Arbre ▶'}</button></div>`;
+      <div class="su-onglets" role="group" aria-label="Personnaliser">${[['avatar','Arbre'],['couleur','Couleur'],['accessoire','Accessoire'],['familier','Familier']].map(([v,l]) => `<button type="button" data-onglet="${v}" aria-pressed="${G.onglet===v}">${l}</button>`).join('')}</div>
+      ${G.onglet === 'couleur' ? `<div class="su-colors">${COLORS.map(c => `<button class="su-col${c.id===p.colorId?' on':''}" aria-pressed="${c.id===p.colorId}" data-f="colorId" data-v="${c.id}" style="background:${c.hex}" aria-label="${c.name}"></button>`).join('')}</div>`
+        : (([f, l]) => `<div class="su-grid">${l.map(a => `<button class="su-opt" aria-pressed="${a.id===p[f]}" data-f="${f}" data-v="${a.id}">${a.name}</button>`).join('')}</div>`)({ avatar:['avatar', AVATARS], accessoire:['accessory', ACCESSORIES], familier:['pet', PETS] }[G.onglet])}
+      </div><div class="su-foot">${G.players.length > 2 ? `<button class="su-del" id="su-del">Retirer ${esc(p.name)}</button>` : '<span></span>'}<button class="su-go" id="su-go">Entrer dans l’arbre</button></div>`;
     setup.querySelectorAll('.su-tab[data-k]').forEach(b => b.onclick = () => { G.edit = +b.dataset.k; renderSetup(); viewLocker(); });
-    setup.querySelectorAll('[data-solo]').forEach(b => b.onclick = () => { setMode(!!b.dataset.solo); setup.querySelector(`[data-solo="${b.dataset.solo}"]`).focus(); });
+    setup.querySelector('.su-retour').onclick = ouverture;
+    setup.querySelectorAll('[data-onglet]').forEach(b => b.onclick = () => { G.onglet = b.dataset.onglet; renderSetup(); setup.querySelector(`[data-onglet="${G.onglet}"]`).focus(); });
     const add = $('#su-add'); if (add) add.onclick = addPlayer;
     const del = $('#su-del'); if (del) del.onclick = () => removePlayer(G.edit);
     $('#su-name').oninput = e => { const v = e.target.value.trim(); p.nomme = !!v; p.name = v || nomDefaut(G.edit); updatePawn(p); p.pawn.setActive(true); setup.querySelector('.su-tab.on').lastChild.textContent = p.name; };
     setup.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { p[b.dataset.f] = b.dataset.v; updatePawn(p); renderSetup(); fx.burst(p.pawn.group.position.clone().add(v3(0,.8,0)), col(p.colorId), 14); });
-    $('#su-go').onclick = fini ? () => { setup.classList.remove('show'); document.body.classList.add('solo'); G.phase = 'over'; Object.assign(p, partie.etat, { portes:partie.portes, journal:partie.journal, notes:partie.notes }); montrerBilan(); } : startGame;
+    $('#su-go').onclick = startGame;
   }
 
   // ---------- partie ----------
@@ -107,7 +125,7 @@ function start(){
     if (G.solo && partie?.etat) Object.assign(G.players[0], partie.etat);
     if (G.solo && partie){ G.players[0].portes = partie.portes; G.players[0].journal = partie.journal; G.players[0].notes = partie.notes; }
     const depart = G.players[0].pos;
-    setup.classList.remove('show'); document.body.classList.remove('setup-on'); document.body.classList.add('in-game'); document.body.classList.toggle('solo', G.solo); G.phase = 'entering';
+    setup.classList.remove('show'); document.body.classList.remove('setup-on'); document.body.classList.add('in-game'); document.body.classList.toggle('solo', G.solo); G.phase = 'entering'; controls.autoRotate = false; A.decaler(0, 0); portesMonde.montrer(G.solo); portesMonde.regler(G.players[0].portes);
     G.players.forEach(p => p.pawn.setActive(false));
     // saut en parachute : les pions disparaissent de la clairière et tombent du ciel sur le Départ
     const t0 = W.tiles[depart].pos, n = G.players.length, vue = TA(depart) - TA(0) + .42, loin = tileR(depart) - tileR(0) + 17;
@@ -126,6 +144,7 @@ function start(){
     G.players.forEach((q,k) => q.pawn.setActive(k === G.cur)); renderChips();
     $('#turn-dot').style.background = p.pawn.color; $('#turn-name').textContent = p.name; $('#turn-hint').textContent = `Case ${p.pos+1} · ${BIOMES[Math.floor(p.pos/8)].name}`;
     if (G.solo){ const but = borner(p.pos, LAST, p.portes), reste = but - p.pos, e = etageDe(but); $('#turn small').textContent = `Étage ${e+1} sur 6`; $('#turn-name').textContent = ETAGES[e].nom; $('#turn-hint').textContent = reste > 1 ? `Porte dans ${reste} cases` : 'Porte à la prochaine case'; }
+    ruban.montrer(G.solo ? p.portes : null, etageDe(p.pos)); turnBox.style.setProperty('--fait', G.solo ? (p.portes.has(etageDe(p.pos)) ? 0 : (p.pos % 8 + 1)/8) : (p.pos + 1)/48);
     turnBox.classList.add('show'); $('#btn-roll').disabled = false; viewPawn(p); prog.render(p); prog.setSpendable(true);
   }
   async function roll(power = 1, angle = 0){
@@ -154,6 +173,12 @@ function start(){
     fx.burst(t.pos.clone().add(v3(0,.4,0)), TS[t.type].edge, 20);
     await sleep(900); return land(p, fromCard);
   }
+  // la caméra se place derrière le pion, face à la porte
+  function vuePorte(p, e){
+    const but = portesMonde.position(e), pion = p.pawn.group.position, d = pion.clone().sub(but).setY(0).normalize(), o = outward(p.pos);
+    p.pawn.face(but); A.flyTo(but.clone().addScaledVector(d, camera.aspect < 1 ? 8.5 : 7).addScaledVector(o, 3).add(v3(0, 2.6, 0)), but.clone().add(v3(0, 1.3, 0)), 1.2);
+    return sleep(1900);
+  }
   async function montrerBilan(){
     if (!enregistre()) return ecranBilan.ouvrir(G.players, G.solo);
     const p = G.players[0], arbre = await lireArbre(compte);
@@ -164,11 +189,11 @@ function start(){
   const nextElan = i => { for (let k=i+1;k<=LAST;k++) if (TILES[k] === 'elan') return k; return LAST; };
   async function land(p, fromCard=false){
     G.phase = 'landed'; const t = TILES[p.pos], etage = etageDe(p.pos), devantPorte = G.solo && estPorte(p.pos) && !p.portes.has(etage);
-    if (devantPorte){ G.phase = 'porte'; release(); await sleep(300);
+    if (devantPorte){ G.phase = 'porte'; release(); await vuePorte(p, etage);
       if (enregistre()){ await compte.progression(p); await porte.mission(etage, () => compte.porte(ETAGES[etage].id)); }
       else p.reponses[ETAGES[etage].id] = await porte.ouvrir(etage, p.reponses);
-      p.portes.add(etage);
-      p.pawn.emote('joie', 1.8); fx.burst(p.pawn.group.position.clone().add(v3(0,1,0)), '#FFD58A', 44); p.seeds += 2; prog.gain(p, 20); }
+      p.portes.add(etage); portesMonde.ouvrir(etage); ruban.montrer(p.portes, etage, etage);
+      p.pawn.emote('joie', 1.8); fx.burst(p.pawn.group.position.clone().add(v3(0,1,0)), '#FFD58A', 44); p.seeds += 2; prog.gain(p, 20); await sleep(1500); }
     if (t === 'arrivee'){ p.finished = true; const rank = G.players.filter(q => q.finished).length, occ = occupants(p.pos); release(); G.phase = 'finale';
       await sp.arrivee(p, rank, slotPos(p.pos, occ.indexOf(p), occ.length), G.solo); reslot(p.pos); prog.badge(p, 'cime'); if (rank === 1 && !G.solo) prog.badge(p, 'premier'); }
     else if (t === 'passerelle'){ const z = zoneOf(p.pos + 1); release(); await sp.passerelle(p, z, ZONES[z]); prog.badge(p, z === 2 ? 'racines' : 'tronc'); await sleep(400); }
@@ -196,7 +221,7 @@ function start(){
 
   // ---------- boucle ----------
   A.onFrame((t, dt) => {
-    G.players.forEach(p => p.pawn.update(t, dt, camera)); fx.update(dt); dice.update(dt); cards.update(dt);
+    G.players.forEach(p => p.pawn.update(t, dt, camera)); portesMonde.update(dt); fx.update(dt); dice.update(dt); cards.update(dt);
     if (camMode === 'drive'){
       if (G.phase === 'rolling' && dice.playing){ const dp = dice.mesh.position;
         if (dice.phase === 'slow' || dice.phase === 'result'){ const i = G.players[G.cur].pos; camGoal.pos.copy(dp).addScaledVector(outward(i), 3.2).add(v3(0,2.3,0)); camGoal.tgt.copy(dp); camGoal.k = 2.2; }
@@ -233,7 +258,7 @@ function start(){
     } catch (e){ avis = e.statut === 401 || e.statut === 403 ? ' Tu n’es pas connecté : cette partie ne sera pas enregistrée.' : ' Ton compte ne répond pas : cette partie ne sera pas enregistrée.'; }
   }
   const compteLu = ouvrirCompte();
-  const waitIntro = async () => { if (A.isFlying()) return setTimeout(waitIntro, 200); await compteLu; G.phase = 'setup'; renderSetup(); setup.classList.add('show'); document.body.classList.add('setup-on'); viewLocker(); };
+  const waitIntro = async () => { if (A.isFlying()) return setTimeout(waitIntro, 200); await compteLu; setup.classList.add('show'); document.body.classList.add('setup-on'); ouverture(); };
   waitIntro();
 }
 if (window.ArbreMonde) start(); else addEventListener('arbremonde:ready', start, { once:true });
