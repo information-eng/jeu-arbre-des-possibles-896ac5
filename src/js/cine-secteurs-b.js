@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 // L'Arbre-Monde — cinématiques « Rencontre » : transmettre, goût, voyager, société
 import { ease, easeOut, c01, seg, back, V, std, emi, add, glow, motes, pawnAt, faceTo, meet, drawTube, skyDome, sunLight, floor } from './cine-kit.js';
+import { avatarDe } from './pions.js';
 
 const MEET3 = (x, z) => [{ d:3.9, a:[V(x+.6,2.1,z+6), V(x,1.05,z-.1)], b:[V(x+.35,1.75,z+4.9), V(x,1,z-.15)] }];
 const shaft = (S, a, b, r0, r1, color='#fff1c9', op=.1) => { const m = add(new THREE.CylinderGeometry(r0,r1,a.distanceTo(b),24,1,true), new THREE.MeshBasicMaterial({ color, transparent:true, opacity:op, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }), 0,0,0, S, false);
@@ -36,7 +37,7 @@ function buildTeach(S, ctx){
   const paperM = std('#ffffff',{ side:THREE.DoubleSide, roughness:.8 }), planes = [0,1,2,3,4].map(i => { const m = add(plane(), paperM, 0,-5,0, S); m.visible = false;
     const a = V(-1.4+i*.7, 1.2+Math.random()*.3, -3.6), b = V(-2.5+i*1.3, 1.8+Math.random()*.8, 1.5+Math.random()), c = new THREE.QuadraticBezierCurve3(a, V((a.x+b.x)/2, 3.2, -1.2), b); return { m, c, d:i*.22 }; });
   const dust = motes(200, [-4,4,0,4,-3.6,2], '#fff3c9', .05, .08); S.add(dust);
-  const pro = pawnAt(S, { avatar:'platane', colorId:'ucla', accessory:'lunettes', name:'' }, V(-1.5,0,-2.6), .35);
+  const pro = pawnAt(S, { avatar:avatarDe('platane', ctx.femme), colorId:'ucla', accessory:'lunettes', name:'' }, V(-1.5,0,-2.6), .35);
   const m = meet(S, ctx, pro, V(-.2,0,-1.9), '#FFF5A9');
   const shots = [
     { d:3.4, a:[V(4.6,3,5.6), V(0,1.7,-3)], b:[V(3,2.4,3.8), V(0,1.8,-3)] },
@@ -75,7 +76,7 @@ function buildTaste(S, ctx){
   [.1,.3].forEach(x => add(new THREE.CylinderGeometry(.13,.1,.18,20), std('#DAE0F3',{ roughness:.4 }), 1.55+x,.94,-1.8+x, S));
   const steam = motes(90, [-.5,1.3,.95,2.4,-1.9,-1.1], '#ffffff', .12, .35); steam.material.blending = THREE.NormalBlending; steam.material.opacity = 0; S.add(steam);
   const embers = motes(60, [-2.6,-1.2,.6,2.4,-1.6,-.9], '#ffb060', .05, .4); S.add(embers);
-  const pro = pawnAt(S, { avatar:'gland', colorId:'peach', accessory:'echarpe', name:'' }, V(.45,0,-.6), Math.PI);
+  const pro = pawnAt(S, { avatar:avatarDe('gland', ctx.femme), colorId:'peach', accessory:'echarpe', name:'' }, V(.45,0,-.6), Math.PI);
   const m = meet(S, ctx, pro, V(1.75,0,.05), '#ffb86b');
   const shots = [
     { d:3.4, a:[V(5.2,3.4,6.2), V(-.5,1.2,-2.4)], b:[V(3.4,2.4,4.2), V(-.3,1.1,-2)] },
@@ -114,7 +115,7 @@ function buildTravel(S, ctx){
   add(new THREE.BoxGeometry(1,.8,.6), std('#DAE0F3'), -3.2,.3,-2.5, train);
   const head = glow('#fff6d6', 1.6, train, .95); head.position.set(3.3,.1,-2.5); const beam = new THREE.PointLight('#fff1c8', 30, 12, 1.4); beam.position.set(4,.2,-2.2); train.add(beam);
   const puff = motes(40, [2.4,3.6,1.2,2.4,-2.8,-2.2], '#ffffff', .25, .5); puff.material.blending = THREE.NormalBlending; puff.material.opacity = .4; train.add(puff);
-  const pro = pawnAt(S, { avatar:'chene', colorId:'uranian', accessory:'echarpe', name:'' }, V(.2,0,-.4), -Math.PI/2);
+  const pro = pawnAt(S, { avatar:avatarDe('chene', ctx.femme), colorId:'uranian', accessory:'echarpe', name:'' }, V(.2,0,-.4), -Math.PI/2);
   const m = meet(S, ctx, pro, V(1.55,0,.3), '#8fa8ff');
   const shots = [
     { d:3.4, a:[V(7.2,2.6,4.4), V(-6,.6,-2)], b:[V(5.6,2.2,3.4), V(-3,.6,-2)] },
@@ -156,7 +157,7 @@ function buildCivic(S, ctx){
   add(new THREE.CylinderGeometry(.3,.4,.9,20), stone, 0,.45,0, bal); add(new THREE.CylinderGeometry(.025,.025,.9,8), gold, 0,1.35,0, bal);
   const arm = new THREE.Group(); arm.position.y = 1.8; bal.add(arm); add(new THREE.BoxGeometry(1.1,.035,.035), gold, 0,0,0, arm);
   const pans = [-1,1].map(s => { const p = new THREE.Group(); p.position.x = s*.55; arm.add(p); add(new THREE.CylinderGeometry(.005,.005,.4,4), gold, 0,-.2,0, p, false); add(new THREE.CylinderGeometry(.2,.12,.05,20), gold, 0,-.42,0, p); return p; });
-  const pro = pawnAt(S, { avatar:'gland', colorId:'viridian', accessory:'echarpe', name:'' }, V(-.3,0,-.75), Math.PI);
+  const pro = pawnAt(S, { avatar:avatarDe('gland', ctx.femme), colorId:'viridian', accessory:'echarpe', name:'' }, V(-.3,0,-.75), Math.PI);
   const m = meet(S, ctx, pro, V(1.1,0,-.15), '#4fc49a');
   const shots = [
     { d:3.4, a:[V(5.6,3.6,6.2), V(0,1.9,-2.5)], b:[V(3.6,2.6,4.2), V(0,1.8,-2.2)] },

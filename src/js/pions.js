@@ -5,10 +5,14 @@ import { creerMiBete } from './mi-betes.js';
 import { jeter, redessiner } from './trait-manga.js';
 
 // les identifiants datent des anciens pions-arbres : ils sont déjà dans les parties enregistrées
+// Chaque animal existe en deux versions. La féminine est notée dans l'identifiant (« erable-f ») :
+// les parties déjà enregistrées et le format de sauvegarde restent les mêmes.
 const AVATARS = [
-  {id:'erable', name:'Renard'}, {id:'chene', name:'Cerf'}, {id:'hetre', name:'Hibou'},
+  {id:'erable', name:'Renard', nomF:'Renarde'}, {id:'chene', name:'Cerf', nomF:'Biche'}, {id:'hetre', name:'Hibou', nomF:'Chouette'},
   {id:'gland', name:'Écureuil'}, {id:'saule', name:'Grenouille'}, {id:'platane', name:'Raton laveur'}
 ];
+const estFeminin = avatar => String(avatar).endsWith('-f'), animalDe = avatar => String(avatar).replace(/-f$/, '');
+const avatarDe = (animal, feminin) => animalDe(animal) + (feminin ? '-f' : '');
 const COLORS = [
   {id:'pumpkin', name:'Orange', hex:'#F38F30'}, {id:'peach', name:'Jaune pâle', hex:'#FFF5A9'}, {id:'viridian', name:'Vert', hex:'#007052'}, {id:'tea', name:'Vert tendre', hex:'#DFEABB'},
   {id:'ucla', name:'Bleu', hex:'#00628F'}, {id:'uranian', name:'Bleu ciel', hex:'#B5DEF8'}, {id:'indigo', name:'Violet', hex:'#8081BC'}, {id:'periwinkle', name:'Lilas', hex:'#DAE0F3'}
@@ -167,4 +171,4 @@ function createFX(scene){
   };
 }
 
-export { AVATARS, COLORS, ACCESSORIES, PETS, createPawn, createFX };
+export { AVATARS, estFeminin, animalDe, avatarDe, COLORS, ACCESSORIES, PETS, createPawn, createFX };

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 // L'Arbre-Monde — cinématiques « Rencontre » : nature, sciences, construire, création
 import { glowTex, ease, easeOut, c01, seg, back, V, std, emi, add, glow, motes, pawnAt, faceTo, meet, drawTube, skyDome, sunLight, floor } from './cine-kit.js';
+import { avatarDe } from './pions.js';
 
 const MEET3 = (x, z) => [{ d:3.9, a:[V(x+.6,2.1,z+6), V(x,1.05,z-.1)], b:[V(x+.35,1.75,z+4.9), V(x,1,z-.15)] }];
 
@@ -29,7 +30,7 @@ function buildNature(S, ctx){
     bees.push({ b, w, h:hives[i%3], ph:Math.random()*6.28, sp:1.2+Math.random()*1.3, r:.35+Math.random()*.5, dir:Math.random()<.5?-1:1 }); }
   const honey = glow('#FFD58A', 0, S, .9); honey.position.set(.35,2.1,-2.9);
   const pollen = motes(200, [-6,6,0,3.5,-6,2], '#FFE38A', .06, .1); S.add(pollen);
-  const pro = pawnAt(S, { avatar:'chene', colorId:'tea', accessory:'fleurs', name:'' }, V(.3,0,-1.05), 0);
+  const pro = pawnAt(S, { avatar:avatarDe('chene', ctx.femme), colorId:'tea', accessory:'fleurs', name:'' }, V(.3,0,-1.05), 0);
   const m = meet(S, ctx, pro, V(1.65,0,-.45), '#9fd36b');
   const shots = [
     { d:3.4, a:[V(6.5,3.2,7.5), V(.3,1,-2.2)], b:[V(4.4,2.2,5.2), V(.3,.9,-2)] },
@@ -76,7 +77,7 @@ function buildScience(S, ctx){
   const links = E.map(([a,b]) => { const g = new THREE.BufferGeometry().setFromPoints([V(C[a][0],C[a][1],Z), V(C[b][0],C[b][1],Z)]); const l = new THREE.Line(g, lineM); S.add(l); return { g, a, b, l }; });
   const starSp = C.map(([x,y]) => { const s = glow('#e8f4ff', 0, S, 1, false); s.position.set(x,y,Z); return s; });
   const tmp = V(0,0,0), comet = glow('#fff6d6', 1.4, S, 0, false), tail = glow('#9fd9ff', 3, S, 0, false);
-  const pro = pawnAt(S, { avatar:'hetre', colorId:'uranian', accessory:'lunettes', name:'' }, V(0,0,-.8), Math.PI);
+  const pro = pawnAt(S, { avatar:avatarDe('hetre', ctx.femme), colorId:'uranian', accessory:'lunettes', name:'' }, V(0,0,-.8), Math.PI);
   const m = meet(S, ctx, pro, V(1.35,0,-.2), '#B5DEF8');
   const shots = [
     { d:3.4, a:[V(4.4,2.6,4.6), V(0,1.5,-2)], b:[V(3.2,2.1,3.4), V(0,1.9,-3)] },
@@ -124,7 +125,7 @@ function buildCraft(S, ctx){
   beams.forEach((b, i) => { b.m = add(new THREE.BoxGeometry(b.sx,b.sy,b.sz), beamM, 0,0,0, frame); b.from = V((Math.random()-.5)*3, 1.2+Math.random()*1.2, (Math.random()-.2)*2); b.spin = V(Math.random()*8, Math.random()*8, Math.random()*8); b.d = i/beams.length; b.m.position.copy(b.from); b.m.visible = false; });
   const done = glow('#FFD58A', 0, frame, .8); done.position.y = .5;
   const dust = motes(240, [-4,3,0,3.5,-3.5,2], '#FFD58A', .05, .08); S.add(dust);
-  const pro = pawnAt(S, { avatar:'hetre', colorId:'pumpkin', accessory:'sac', name:'' }, V(-.1,0,-.45), Math.PI);
+  const pro = pawnAt(S, { avatar:avatarDe('hetre', ctx.femme), colorId:'pumpkin', accessory:'sac', name:'' }, V(-.1,0,-.45), Math.PI);
   const m = meet(S, ctx, pro, V(1.3,0,.25), '#F3B030');
   const shots = [
     { d:3.4, a:[V(5.6,3.8,6.6), V(0,1.3,-2)], b:[V(3.5,2.5,4.3), V(0,1.2,-1.8)] },
@@ -165,7 +166,7 @@ function buildArts(S, ctx){
     const pts = []; for (let k=0;k<=60;k++){ const u = k/60, a = i*1.26 + u*Math.PI*3.2*(i%2?1:-1), r = .7 + .35*Math.sin(u*3+i); pts.push(V(Math.cos(a)*r, .2 + u*2.4 + Math.sin(u*9+i)*.08, -.6 + Math.sin(a)*r)); }
     return drawTube(new THREE.CatmullRomCurve3(pts), .028, 180, emi(c, 1.8), S); });
   const sparks = motes(160, [-3,3,.2,4,-2.4,1.6], '#ffd0f0', .06, .25); S.add(sparks);
-  const pro = pawnAt(S, { avatar:'saule', colorId:'indigo', accessory:'echarpe', name:'' }, V(0,0,-.6), 0);
+  const pro = pawnAt(S, { avatar:avatarDe('saule', ctx.femme), colorId:'indigo', accessory:'echarpe', name:'' }, V(0,0,-.6), 0);
   const m = meet(S, ctx, pro, V(1.4,0,-.05), '#d38cff');
   const shots = [
     { d:3.4, a:[V(0,1.7,8.6), V(0,1.8,-1)], b:[V(0,1.45,6.2), V(0,1.5,-1)] },

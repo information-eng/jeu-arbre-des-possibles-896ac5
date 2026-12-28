@@ -102,6 +102,7 @@ export function oeil(x, cx, cy, l, h, iris, humeur, o = {}){
     ligne(x, 24, () => { if (o.paupiere){ const y = -h*1.4 + h*(.45 + o.paupiere); x.moveTo(-l*1.04, y); x.lineTo(l*1.1, y - 6); } else { x.moveTo(-l*1.04, -h*.12); x.quadraticCurveTo(-l*.5, -h*1.18, l*.45, -h*.98); x.quadraticCurveTo(l*1.1, -h*.74, l*1.22, -h*.3); } });
     ligne(x, 9, () => { x.moveTo(-l*.45, h*.93); x.quadraticCurveTo(l*.3, h*1.08, l*.78, h*.7); });
   }
+  if (o.cils && humeur !== 'surprise'){ const y = humeur === 'normal' ? o.paupiere ? -h*1.4 + h*(.45 + o.paupiere) : -h*.5 : h*.12; ligne(x, 15, () => { x.moveTo(l*1.02, y); x.lineTo(l*1.42, y - h*.3); x.moveTo(l*1.08, y + h*.16); x.lineTo(l*1.46, y + h*.02); }); }
   x.restore();
 }
 export const sourcil = (x, a, c, l = 34) => ligne(x, l, () => { x.moveTo(a[0], a[1]); x.quadraticCurveTo(a[2], a[3], a[4], a[5]); }, c);

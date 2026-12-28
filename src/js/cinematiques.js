@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { jeter } from './trait-manga.js';
+import { avatarDe } from './pions.js';
 import { UNIVERS } from '../data/etages.js';
 // L'Arbre-Monde — étape 4 : cinématiques « Rencontre » (10 secteurs)
 import { ease, c01, seg, back, V, std, add, glow, motes, pawnAt, faceTo, arrival, isShared } from './cine-kit.js';
@@ -53,7 +54,7 @@ function buildTech(S, ctx){
     const mesh = new THREE.Mesh(cg, m); holo.add(mesh); const to = V((c-4.5)*.095, (4.5-r)*.095, 0), from = V((Math.random()-.5)*5, (Math.random()-.2)*3, (Math.random()-.5)*3 + 1.2);
     cubes.push({ mesh, from, to, d:Math.random()*.9, spin:V(Math.random()*6, Math.random()*6, 0) }); mesh.position.copy(from); }));
   const holoGlow = glow('#58c8ff', 2.2, holo, 0), holoBase = add(new THREE.CylinderGeometry(.5,.12,.9,24,1,true), new THREE.MeshBasicMaterial({ color:'#58c8ff', transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }), 0,1.35,-1.25, S, false);
-  const pro = pawnAt(S, { avatar:'platane', colorId:'indigo', accessory:'casque', name:'' }, V(0,0,-.35), Math.PI);
+  const pro = pawnAt(S, { avatar:avatarDe('platane', ctx.femme), colorId:'indigo', accessory:'casque', name:'' }, V(0,0,-.35), Math.PI);
   const spot = V(1.35,0,.25), player = pawnAt(S, { ...ctx.player, pet:'aucun' }, spot, 0); player.group.visible = false; faceTo(player, pro.group.position);
   const arrive = arrival(S, spot, '#58c8ff');
   const shots = [
@@ -99,7 +100,7 @@ function buildCare(S, ctx){
   const patient = pawnAt(S, { avatar:'gland', colorId:'peach', accessory:'echarpe', name:'' }, V(-.55,.5,-1.8), .45, .72);
   const heart = glow('#F38F30', .3, patient.body, .9); heart.position.set(0,.66,.24);
   // soignant·e : stéthoscope
-  const pro = pawnAt(S, { avatar:'saule', colorId:'viridian', accessory:'aucun', name:'' }, V(1.0,0,-1.05), 0);
+  const pro = pawnAt(S, { avatar:avatarDe('saule', ctx.femme), colorId:'viridian', accessory:'aucun', name:'' }, V(1.0,0,-1.05), 0);
   faceTo(pro, patient.group.position);
   const steelM = std('#2E2E2E',{ roughness:.35, metalness:.5 }), chromeM = std('#d8dde3',{ roughness:.2, metalness:.9 });
   const tube = add(new THREE.TorusGeometry(.155,.018,8,28,Math.PI*1.15), steelM, 0,.86,.0, pro.body, false); tube.rotation.set(Math.PI/2, 0, -Math.PI*.075);
@@ -195,7 +196,7 @@ function createCinema({ renderer, stage, reduced, setRender }){
       g.setAttribute('color', new THREE.Float32BufferAttribute(col,3)); es.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors:true, side:THREE.BackSide }))); env = pm.fromScene(es, .04).texture; pm.dispose(); }
     const S = new THREE.Scene(); S.environment = env;
     const cam = new THREE.PerspectiveCamera(34, 16/9, .1, 80), sz = new THREE.Vector2();
-    const set = B(S, { player:playerOpts }), total = set.shots.reduce((a, s) => a + s.d, 0);
+    const set = B(S, { player:playerOpts, femme:card.femme }), total = set.shots.reduce((a, s) => a + s.d, 0);
     let t = 0, done = false; skip = () => { done = true; };
     const tmpP = V(0,0,0), tmpT = V(0,0,0);
     setRender(window.__cineFn = dt => {

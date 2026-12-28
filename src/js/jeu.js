@@ -11,7 +11,7 @@ import { ACCUEIL } from '../data/application.js';
 // L'Arbre-Monde — étape 2 : mise en place des joueurs, tour de jeu, dé, déplacement cinématique
 import { TILES, TS, TY, TA, tileR, BIOMES } from './monde-scene.js';
 import { groundH } from './monde-paysage.js';
-import { AVATARS, COLORS, ACCESSORIES, PETS, createPawn, createFX } from './pions.js';
+import { AVATARS, estFeminin, animalDe, avatarDe, COLORS, ACCESSORIES, PETS, createPawn, createFX } from './pions.js';
 import { createDice } from './de.js';
 import { createCards } from './cartes.js';
 import { createCinema, SECTORS, sectorOf } from './cinematiques.js';
@@ -61,7 +61,7 @@ function start(){
 
   // ---------- joueurs ----------
   const nomDefaut = k => G.solo ? 'Toi' : 'Joueur ' + (k+1);
-  const defaults = k => ({ name:nomDefaut(k), avatar:AVATARS[k % 6].id, colorId:['pumpkin','viridian','ucla','indigo','peach','uranian'][k % 6], accessory:['echarpe','casque','aucun','fleurs','lunettes','sac'][k % 6], pet:PETS[(k+4) % 5].id, seed:k*1.7 });
+  const defaults = k => ({ name:nomDefaut(k), avatar:avatarDe(AVATARS[k % 6].id, k % 2), colorId:['pumpkin','viridian','ucla','indigo','peach','uranian'][k % 6], accessory:['echarpe','casque','aucun','fleurs','lunettes','sac'][k % 6], pet:PETS[(k+4) % 5].id, seed:k*1.7 });
   function addPlayer(){ if (G.players.length >= 6) return; const k = G.players.length, o = defaults(k);
     const pawn = createPawn(scene, fx, o); pawn.group.scale.setScalar(PAWN_S); if (pawn.pet) pawn.pet.scale.setScalar(PAWN_S);
     G.players.push(prog.init({ ...o, pos:0, finished:false, onBoard:false, seeds:0, xp:0, notes:[], journal:[], reponses:{}, portes:new Set(), nomme:false, solo:G.solo, pawn })); layoutLocker(); G.edit = k; if (G.phase === 'setup'){ renderSetup(); viewLocker(); } }
@@ -96,7 +96,7 @@ function start(){
 
   // ---------- écran de mise en place ----------
   function renderSetup(){
-    const p = G.players[G.edit], col = id => (COLORS.find(c => c.id === id) || COLORS[0]).hex;
+    const p = G.players[G.edit], fem = estFeminin(p.avatar), col = id => (COLORS.find(c => c.id === id) || COLORS[0]).hex;
     G.players.forEach((q,k) => q.pawn.setActive(k === G.edit));
     setup.innerHTML = `<div class="su-body"><div class="su-head"><button type="button" class="su-retour">Retour</button><h2>${G.solo ? 'Qui es-tu ?' : 'Qui joue ?'}</h2></div>
       <div class="su-tabs"${G.solo ? ' hidden' : ''}>${G.players.map((q,k) => `<button class="su-tab${k===G.edit?' on':''}" data-k="${k}" style="--pc:${col(q.colorId)}"><i></i>${esc(q.name)}</button>`).join('')}
@@ -104,7 +104,7 @@ function start(){
       <label class="su-lbl">Prénom<input id="su-name" maxlength="16" value="${p.nomme ? esc(p.name) : ''}" placeholder="${G.solo ? 'Ton prénom' : nomDefaut(G.edit)}" autocomplete="off"></label>
       <div class="su-onglets" role="group" aria-label="Personnaliser">${[['avatar','Animal'],['couleur','Couleur'],['accessoire','Accessoire'],['familier','Familier']].map(([v,l]) => `<button type="button" data-onglet="${v}" aria-pressed="${G.onglet===v}">${l}</button>`).join('')}</div>
       ${G.onglet === 'couleur' ? `<div class="su-colors">${COLORS.map(c => `<button class="su-col${c.id===p.colorId?' on':''}" aria-pressed="${c.id===p.colorId}" data-f="colorId" data-v="${c.id}" style="background:${c.hex}" aria-label="${c.name}"></button>`).join('')}</div>`
-        : (([f, l]) => `<div class="su-grid">${l.map(a => `<button class="su-opt" aria-pressed="${a.id===p[f]}" data-f="${f}" data-v="${a.id}">${a.name}</button>`).join('')}</div>`)({ avatar:['avatar', AVATARS], accessoire:['accessory', ACCESSORIES], familier:['pet', PETS] }[G.onglet])}
+        : (([f, l]) => `${f === 'avatar' ? `<div class="su-version" role="group" aria-label="Version du personnage">${[['Masculin', false],['Féminin', true]].map(([n, v]) => `<button type="button" class="su-opt" aria-pressed="${v === fem}" data-f="avatar" data-v="${avatarDe(p.avatar, v)}">${n}</button>`).join('')}</div>` : ''}<div class="su-grid">${l.map(a => `<button class="su-opt" aria-pressed="${a.id===p[f]}" data-f="${f}" data-v="${a.id}">${a.name}</button>`).join('')}</div>`)({ avatar:['avatar', AVATARS.map(a => ({ id:avatarDe(a.id, fem), name:fem && a.nomF || a.name }))], accessoire:['accessory', ACCESSORIES], familier:['pet', PETS] }[G.onglet])}
       </div><div class="su-foot">${G.players.length > 2 ? `<button class="su-del" id="su-del">Retirer ${esc(p.name)}</button>` : '<span></span>'}<button class="su-go" id="su-go">Entrer dans l’arbre</button></div>`;
     setup.querySelectorAll('.su-tab[data-k]').forEach(b => b.onclick = () => { G.edit = +b.dataset.k; renderSetup(); viewLocker(); });
     setup.querySelector('.su-retour').onclick = ouverture;
@@ -112,7 +112,7 @@ function start(){
     const add = $('#su-add'); if (add) add.onclick = addPlayer;
     const del = $('#su-del'); if (del) del.onclick = () => removePlayer(G.edit);
     $('#su-name').oninput = e => { const v = e.target.value.trim(); p.nomme = !!v; p.name = v || nomDefaut(G.edit); updatePawn(p); p.pawn.setActive(true); setup.querySelector('.su-tab.on').lastChild.textContent = p.name; };
-    setup.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { p[b.dataset.f] = b.dataset.v; updatePawn(p); renderSetup(); fx.burst(p.pawn.group.position.clone().add(v3(0,.8,0)), col(p.colorId), 14); });
+    setup.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const rang = [...setup.querySelectorAll('[data-f]')].indexOf(b); p[b.dataset.f] = b.dataset.v; updatePawn(p); renderSetup(); setup.querySelectorAll('[data-f]')[rang]?.focus({ preventScroll:true }); fx.burst(p.pawn.group.position.clone().add(v3(0,.8,0)), col(p.colorId), 14); });
     $('#su-go').onclick = startGame;
   }
 
@@ -252,7 +252,7 @@ function start(){
       const [donnees, moi] = await Promise.all([s.charger(), s.lire('/orizon/moi').catch(() => null)]);
       partie = restaurer(donnees, CARDS_DATA, num => UNIVERS[sectorOf(num)] || null); compte = s; addEventListener('online', s.synchroniser);
       const p = G.players[0], connu = (l, v) => l.some(x => x.id === v), h = partie.personnage;
-      if (h && connu(AVATARS, h.avatar) && connu(COLORS, h.colorId) && connu(ACCESSORIES, h.accessory) && connu(PETS, h.pet)) Object.assign(p, h);
+      if (h && connu(AVATARS, animalDe(h.avatar)) && connu(COLORS, h.colorId) && connu(ACCESSORIES, h.accessory) && connu(PETS, h.pet)) Object.assign(p, h);
       if (moi?.firstName){ p.name = moi.firstName.slice(0, 16); p.nomme = true; }
       updatePawn(p);
       const retour = document.createElement('a'); retour.id = 'btn-retour'; retour.href = ACCUEIL; retour.textContent = 'Quitter'; $('#controls').append(retour);

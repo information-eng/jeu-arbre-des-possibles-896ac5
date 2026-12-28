@@ -152,6 +152,7 @@ a.po-suite{display:flex;align-items:center;justify-content:center;padding:0 24px
 .su-onglets button{min-height:48px;min-width:48px;text-align:left;background:none;border:0;border-bottom:3px solid transparent;color:var(--doux);font-size:16px;font-weight:700;cursor:pointer;padding:0}
 .su-onglets button[aria-pressed=true]{color:var(--encre);border-color:var(--orange)}
 .su-grid{gap:8px}.su-opt{min-height:52px;border-radius:14px;background:none;border:2px solid var(--trait);color:var(--encre);font-size:15px;font-weight:700;line-height:1.15}
+.su-version{display:grid;grid-template-columns:1fr 1fr;gap:8px}.su-version+.su-grid{margin-top:8px}
 .su-opt:hover{border-color:var(--encre)}.su-opt[aria-pressed=true]{background:var(--orange);border-color:var(--orange)}
 .su-colors{gap:14px;padding:4px}.su-col{width:46px;height:46px;border:0;box-shadow:inset 0 0 0 1px var(--trait)}.su-col.on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--encre)}
 .su-foot{border:0;margin:0;padding-top:8px}.su-foot .su-go{flex:1}.su-del{color:var(--encre);font-size:15px;text-decoration:underline;min-height:48px;padding-right:16px}
