@@ -56,12 +56,12 @@ function start(){
   const release = () => { camMode = null; controls.enabled = true; };
   function viewLocker(){ const c = lockerPos(G.edit, G.players.length);
     camera.aspect < 1 ? A.decaler(0, .27) : A.decaler(.2, 0);
-    A.flyTo(v3(Math.cos(.04)*19.5, c.y + 2.2, Math.sin(.04)*19.5), v3(c.x, c.y + .8, c.z), 1.4); }
+    A.flyTo(v3(Math.cos(.04)*18.3, c.y + 1.9, Math.sin(.04)*18.3), v3(c.x, c.y + .75, c.z), 1.4); }
   function viewPawn(p, dur=1.6){ const i = p.pos, a = TA(i) + .32, r = tileR(i) + 11, pp = p.pawn.group.position; A.flyTo(v3(Math.cos(a)*r, pp.y + 5.5, Math.sin(a)*r), pp.clone().add(v3(0,.6,0)), dur); }
 
   // ---------- joueurs ----------
   const nomDefaut = k => G.solo ? 'Toi' : 'Joueur ' + (k+1);
-  const defaults = k => ({ name:nomDefaut(k), avatar:AVATARS[k % 6].id, colorId:['pumpkin','viridian','ucla','indigo','peach','uranian'][k % 6], accessory:ACCESSORIES[(k*2) % 6].id, pet:PETS[(k+1) % 5].id, seed:k*1.7 });
+  const defaults = k => ({ name:nomDefaut(k), avatar:AVATARS[k % 6].id, colorId:['pumpkin','viridian','ucla','indigo','peach','uranian'][k % 6], accessory:['echarpe','casque','aucun','fleurs','lunettes','sac'][k % 6], pet:PETS[(k+4) % 5].id, seed:k*1.7 });
   function addPlayer(){ if (G.players.length >= 6) return; const k = G.players.length, o = defaults(k);
     const pawn = createPawn(scene, fx, o); pawn.group.scale.setScalar(PAWN_S); if (pawn.pet) pawn.pet.scale.setScalar(PAWN_S);
     G.players.push(prog.init({ ...o, pos:0, finished:false, onBoard:false, seeds:0, xp:0, notes:[], journal:[], reponses:{}, portes:new Set(), nomme:false, solo:G.solo, pawn })); layoutLocker(); G.edit = k; if (G.phase === 'setup'){ renderSetup(); viewLocker(); } }
@@ -102,7 +102,7 @@ function start(){
       <div class="su-tabs"${G.solo ? ' hidden' : ''}>${G.players.map((q,k) => `<button class="su-tab${k===G.edit?' on':''}" data-k="${k}" style="--pc:${col(q.colorId)}"><i></i>${esc(q.name)}</button>`).join('')}
         ${G.players.length < 6 ? '<button class="su-tab su-add" id="su-add">+ Ajouter</button>' : ''}</div>
       <label class="su-lbl">Prénom<input id="su-name" maxlength="16" value="${p.nomme ? esc(p.name) : ''}" placeholder="${G.solo ? 'Ton prénom' : nomDefaut(G.edit)}" autocomplete="off"></label>
-      <div class="su-onglets" role="group" aria-label="Personnaliser">${[['avatar','Arbre'],['couleur','Couleur'],['accessoire','Accessoire'],['familier','Familier']].map(([v,l]) => `<button type="button" data-onglet="${v}" aria-pressed="${G.onglet===v}">${l}</button>`).join('')}</div>
+      <div class="su-onglets" role="group" aria-label="Personnaliser">${[['avatar','Animal'],['couleur','Couleur'],['accessoire','Accessoire'],['familier','Familier']].map(([v,l]) => `<button type="button" data-onglet="${v}" aria-pressed="${G.onglet===v}">${l}</button>`).join('')}</div>
       ${G.onglet === 'couleur' ? `<div class="su-colors">${COLORS.map(c => `<button class="su-col${c.id===p.colorId?' on':''}" aria-pressed="${c.id===p.colorId}" data-f="colorId" data-v="${c.id}" style="background:${c.hex}" aria-label="${c.name}"></button>`).join('')}</div>`
         : (([f, l]) => `<div class="su-grid">${l.map(a => `<button class="su-opt" aria-pressed="${a.id===p[f]}" data-f="${f}" data-v="${a.id}">${a.name}</button>`).join('')}</div>`)({ avatar:['avatar', AVATARS], accessoire:['accessory', ACCESSORIES], familier:['pet', PETS] }[G.onglet])}
       </div><div class="su-foot">${G.players.length > 2 ? `<button class="su-del" id="su-del">Retirer ${esc(p.name)}</button>` : '<span></span>'}<button class="su-go" id="su-go">Entrer dans l’arbre</button></div>`;
@@ -216,7 +216,7 @@ function start(){
     beginTurn();
   }
   $('#btn-roll').onclick = () => roll();
-  A.__debug = { G, move, sp, prog };
+  A.__debug = { G, move, sp, prog, cine, SECTORS };
   addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea,select')) return; if (e.code === 'Space' && G.phase === 'turn' && !prog.isOpen){ e.preventDefault(); roll(); }
     if (e.code === 'KeyT' && G.players[G.cur] && document.body.classList.contains('in-game') && !document.body.classList.contains('card-open')){ if (prog.isOpen) prog.close(); else prog.open(G.players[G.cur], G.phase === 'turn'); } });
 

@@ -156,7 +156,7 @@ function buildCivic(S, ctx){
   add(new THREE.CylinderGeometry(.3,.4,.9,20), stone, 0,.45,0, bal); add(new THREE.CylinderGeometry(.025,.025,.9,8), gold, 0,1.35,0, bal);
   const arm = new THREE.Group(); arm.position.y = 1.8; bal.add(arm); add(new THREE.BoxGeometry(1.1,.035,.035), gold, 0,0,0, arm);
   const pans = [-1,1].map(s => { const p = new THREE.Group(); p.position.x = s*.55; arm.add(p); add(new THREE.CylinderGeometry(.005,.005,.4,4), gold, 0,-.2,0, p, false); add(new THREE.CylinderGeometry(.2,.12,.05,20), gold, 0,-.42,0, p); return p; });
-  const pro = pawnAt(S, { avatar:'erable', colorId:'viridian', accessory:'echarpe', name:'' }, V(-.3,0,-.75), Math.PI);
+  const pro = pawnAt(S, { avatar:'gland', colorId:'viridian', accessory:'echarpe', name:'' }, V(-.3,0,-.75), Math.PI);
   const m = meet(S, ctx, pro, V(1.1,0,-.15), '#4fc49a');
   const shots = [
     { d:3.4, a:[V(5.6,3.6,6.2), V(0,1.9,-2.5)], b:[V(3.6,2.6,4.2), V(0,1.8,-2.2)] },

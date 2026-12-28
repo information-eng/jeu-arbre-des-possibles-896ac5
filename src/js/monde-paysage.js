@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { creerEsprit } from './esprits.js';
 // L'Arbre-Monde — paysage (forêt, montagnes, nuages, brume) + petites créatures du départ
 import { setGround, addOb, blocked, resolve, M_WORLD, M_ALL } from './collide.js';
 
@@ -90,35 +91,18 @@ function buildLandscape(scene, W){
 }
 
 function buildFriends(scene, W, startPos){
-  const sph = r => new THREE.SphereGeometry(r, 18, 14);
-  const eyeW = new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.25}), eyeB = new THREE.MeshStandardMaterial({color:'#1a1a1a',roughness:.2});
-  const cheek = new THREE.MeshStandardMaterial({color:'#f4a0a0',roughness:.8}), sprout = new THREE.MeshStandardMaterial({color:'#4f9a3f',roughness:.7});
-  function critter(col){
-    const g = new THREE.Group(), b = new THREE.Group(); g.add(b);
-    const mat = new THREE.MeshStandardMaterial({name:'pousse',color:col,roughness:.5});
-    const body = new THREE.Mesh(new THREE.SphereGeometry(.45,32,24), mat); body.scale.set(1,.92,1); body.position.y = .42; body.castShadow = true; b.add(body);
-    [-1,1].forEach(s => {
-      const e = new THREE.Mesh(sph(.11), eyeW); e.position.set(s*.16,.52,.36); b.add(e);
-      const p = new THREE.Mesh(sph(.068), eyeB); p.position.set(s*.16,.52,.45); b.add(p);
-      const hl = new THREE.Mesh(sph(.024), eyeW); hl.position.set(s*.16+.03,.56,.51); b.add(hl);
-      const c = new THREE.Mesh(sph(.075), cheek); c.scale.set(1,.6,.4); c.position.set(s*.29,.38,.34); b.add(c);
-      const f = new THREE.Mesh(sph(.13), mat); f.scale.set(1,.55,1.25); f.position.set(s*.2,.05,.08); f.castShadow = true; g.add(f);
-    });
-    const mouth = new THREE.Mesh(new THREE.TorusGeometry(.06,.016,6,14,Math.PI), eyeB); mouth.rotation.z = Math.PI; mouth.position.set(0,.4,.43); b.add(mouth);
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.28,6), sprout); stem.position.y = .95; b.add(stem);
-    const lg = new THREE.Group(); lg.position.y = 1.08; b.add(lg);
-    [-1,1].forEach(s => { const l = new THREE.Mesh(sph(.15), sprout); l.scale.set(1,.25,.55); l.position.x = s*.13; l.rotation.z = s*.5; lg.add(l); });
-    scene.add(g); return { g, b, lg };
-  }
-  const cols = ['#DFEABB','#FFF5A9','#DAE0F3','#B5DEF8','#F9C9A8','#CFE8C0','#E9D8F5'];
+  let rang = 0; const critter = col => { const c = creerEsprit(rang++, col); scene.add(c.g); return c; };
+  const cols = ['#C98F58','#B5DEF8','#F4C542','#E8866A','#8FBF5A','#B9A7E0','#F9C9A8'];
   const crit = [];
-  const free = (x, z, r=.6) => !blocked(new THREE.Vector3(x, groundH(x,z)+.45, z), r, M_WORLD);
+  // l'endroit où l'on choisit son personnage reste dégagé, sinon un habitant passe devant la caméra
+  const vestiaire = (x, z) => x > 12.6 && Math.abs(z) < 4.6;
+  const free = (x, z, r=.6) => !vestiaire(x, z) && !blocked(new THREE.Vector3(x, groundH(x,z)+.45, z), r, M_WORLD);
   for (let k=0;k<7;k++){ const c = critter(cols[k]); let a, r, g = 0; do { a = rr(-.9,1.1); r = rr(11,19); } while (!free(Math.cos(a)*r, Math.sin(a)*r, .9) && g++ < 60);
     const home = new THREE.Vector3(Math.cos(a)*r, 0, Math.sin(a)*r); home.y = groundH(home.x, home.z); c.g.position.copy(home); const s = rr(.8,1.15); c.g.scale.setScalar(s);
     crit.push({ ...c, home, from:home.clone(), to:home.clone(), t:1, wait:rr(.5,3), ph:rr(0,6) }); }
   // la pousse d'accueil, sur la case Départ
   // la pousse d'accueil : au pied de la case Départ, sur l'herbe (pas sur la case des joueurs)
-  const host = critter('#FFF5A9'); { let x = startPos.x + 3, z = -2.2, g = 0; while (!free(x, z, .8) && g++ < 40){ x = startPos.x + rr(2.5, 5); z = rr(-4, -1.5); } host.g.position.set(x, groundH(x,z), z); } host.g.scale.setScalar(.95);
+  const host = critter('#F38F30'); { let x = startPos.x + 3, z = -2.2, g = 0; while (!free(x, z, .8) && g++ < 40){ x = startPos.x + rr(2.5, 5); z = rr(-4, -1.5); } host.g.position.set(x, groundH(x,z), z); } host.g.scale.setScalar(.95);
   const up = new THREE.Vector3();
   W.anim.push((t, dt, cam) => {
     crit.forEach(c => {
@@ -154,6 +138,7 @@ function buildFriends(scene, W, startPos){
 
   // champignons
   const capGeo = new THREE.SphereGeometry(1, 24, 10, 0, Math.PI*2, 0, Math.PI/2), stemGeo = new THREE.CylinderGeometry(.16,.22,1,12);
+  const dotGeo = new THREE.SphereGeometry(.08, 12, 8);
   const stemM = new THREE.MeshStandardMaterial({color:'#F7F4EC',roughness:.7}), dotM = new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.6});
   const capC = [['#E8664A',0],['#F38F30',0],['#8081BD',.6],['#B5DEF8',.6],['#E8664A',0]];
   for (let k=0;k<14;k++){ const a = rr(0,6.283), r = rr(8.5,19), cx = Math.cos(a)*r, cz = Math.sin(a)*r;
@@ -161,7 +146,7 @@ function buildFriends(scene, W, startPos){
       const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); g.rotation.z = rr(-.12,.12); scene.add(g); addOb(x, y+.6*s, z, .75*s);
       const st = new THREE.Mesh(stemGeo, stemM); st.position.y = .5; st.castShadow = true; g.add(st);
       const cap = new THREE.Mesh(capGeo, new THREE.MeshStandardMaterial({color:cc, roughness:.5, emissive:cc, emissiveIntensity:em})); cap.scale.set(.7,.5,.7); cap.position.y = .95; cap.castShadow = true; g.add(cap);
-      if (!em) for (let d=0;d<5;d++){ const da = d/5*6.283+k, dm = new THREE.Mesh(sph(.08), dotM); dm.position.set(Math.cos(da)*.45, 1.25, Math.sin(da)*.45); g.add(dm); } }
+      if (!em) for (let d=0;d<5;d++){ const da = d/5*6.283+k, dm = new THREE.Mesh(dotGeo, dotM); dm.position.set(Math.cos(da)*.45, 1.25, Math.sin(da)*.45); g.add(dm); } }
   }
 }
 

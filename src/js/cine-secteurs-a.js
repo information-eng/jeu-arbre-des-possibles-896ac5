@@ -76,7 +76,7 @@ function buildScience(S, ctx){
   const links = E.map(([a,b]) => { const g = new THREE.BufferGeometry().setFromPoints([V(C[a][0],C[a][1],Z), V(C[b][0],C[b][1],Z)]); const l = new THREE.Line(g, lineM); S.add(l); return { g, a, b, l }; });
   const starSp = C.map(([x,y]) => { const s = glow('#e8f4ff', 0, S, 1, false); s.position.set(x,y,Z); return s; });
   const tmp = V(0,0,0), comet = glow('#fff6d6', 1.4, S, 0, false), tail = glow('#9fd9ff', 3, S, 0, false);
-  const pro = pawnAt(S, { avatar:'erable', colorId:'uranian', accessory:'lunettes', name:'' }, V(0,0,-.8), Math.PI);
+  const pro = pawnAt(S, { avatar:'hetre', colorId:'uranian', accessory:'lunettes', name:'' }, V(0,0,-.8), Math.PI);
   const m = meet(S, ctx, pro, V(1.35,0,-.2), '#B5DEF8');
   const shots = [
     { d:3.4, a:[V(4.4,2.6,4.6), V(0,1.5,-2)], b:[V(3.2,2.1,3.4), V(0,1.9,-3)] },

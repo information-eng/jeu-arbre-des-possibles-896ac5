@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { jeter } from './trait-manga.js';
 import { UNIVERS } from '../data/etages.js';
 // L'Arbre-Monde — étape 4 : cinématiques « Rencontre » (10 secteurs)
 import { ease, c01, seg, back, V, std, add, glow, motes, pawnAt, faceTo, arrival, isShared } from './cine-kit.js';
@@ -95,15 +96,15 @@ function buildCare(S, ctx){
   add(new THREE.BoxGeometry(2.4,.42,1.3), wood, -.4,.33,-1.9, S); add(new THREE.BoxGeometry(2.3,.24,1.22), std('#DAE0F3',{ roughness:.85 }), -.4,.66,-1.9, S);
   add(new THREE.BoxGeometry(1.2,.1,1.26), std('#B5DEF8',{ roughness:.9 }), .1,.8,-1.9, S); const pil = add(new THREE.SphereGeometry(.4,20,12), std('#FFFDF6',{ roughness:.9 }), -1.25,.86,-1.9, S); pil.scale.set(.7,.35,1.2);
   add(new THREE.BoxGeometry(.1,1.1,1.3), wood, -1.62,.8,-1.9, S);
-  const patient = pawnAt(S, { avatar:'gland', colorId:'peach', accessory:'echarpe', name:'' }, V(-.55,.78,-1.8), .45, .72);
-  const heart = glow('#F38F30', .3, patient.body, .9); heart.position.set(0,.42,.42);
+  const patient = pawnAt(S, { avatar:'gland', colorId:'peach', accessory:'echarpe', name:'' }, V(-.55,.5,-1.8), .45, .72);
+  const heart = glow('#F38F30', .3, patient.body, .9); heart.position.set(0,.66,.24);
   // soignant·e : stéthoscope
   const pro = pawnAt(S, { avatar:'saule', colorId:'viridian', accessory:'aucun', name:'' }, V(1.0,0,-1.05), 0);
   faceTo(pro, patient.group.position);
   const steelM = std('#2E2E2E',{ roughness:.35, metalness:.5 }), chromeM = std('#d8dde3',{ roughness:.2, metalness:.9 });
-  const tube = add(new THREE.TorusGeometry(.27,.022,8,28,Math.PI*1.15), steelM, 0,.78,.02, pro.body, false); tube.rotation.set(Math.PI/2, 0, -Math.PI*.075);
-  [-1,1].forEach(s => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(s*.24,.78,.12), V(s*.12,.6,.33), V(0,.47,.4)]), 12, .02, 6), steelM, 0,0,0, pro.body, false));
-  const disc = add(new THREE.CylinderGeometry(.06,.06,.03,20), chromeM, 0,.45,.41, pro.body, false); disc.rotation.x = Math.PI/2;
+  const tube = add(new THREE.TorusGeometry(.155,.018,8,28,Math.PI*1.15), steelM, 0,.86,.0, pro.body, false); tube.rotation.set(Math.PI/2, 0, -Math.PI*.075);
+  [-1,1].forEach(s => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(s*.14,.86,.07), V(s*.09,.74,.2), V(0,.62,.2)]), 12, .016, 6), steelM, 0,0,0, pro.body, false));
+  const disc = add(new THREE.CylinderGeometry(.05,.05,.03,20), chromeM, 0,.61,.2, pro.body, false); disc.rotation.x = Math.PI/2;
   // décor : plantes, meuble, bocaux
   const pot = std('#c96f3b',{ roughness:.8 }), leaf = std('#4f8f3f',{ roughness:.8, flatShading:true }), leaf2 = std('#6aa24a',{ roughness:.8, flatShading:true });
   [[3.6,-3.2,1.2],[-4.6,-2.6,1]].forEach(([x,z,s]) => { add(new THREE.CylinderGeometry(.35*s,.26*s,.6*s,20), pot, x,.3*s,z, S); for (let k=0;k<6;k++) { const m = add(new THREE.IcosahedronGeometry(.35*s,1), k%2?leaf:leaf2, x+Math.cos(k)*.3*s, (.8+k*.16)*s, z+Math.sin(k*1.7)*.25*s, S); m.scale.set(1,.7,1); } });
@@ -214,7 +215,7 @@ function createCinema({ renderer, stage, reduced, setRender }){
     const whoAt = set.shots[0].d + set.shots[1].d + .25;
     while (!done){ await wait(60); if (t >= whoAt) root.classList.add('w'); }
     root.classList.add('dark'); await wait(470);
-    setRender(null); set.pawns.forEach(P => S.remove(P.group)); S.traverse(o => { if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach(m => { if (m.map && !isShared(m.map)) m.map.dispose(); if (m.emissiveMap) m.emissiveMap.dispose(); m.dispose(); }); });
+    setRender(null); set.pawns.forEach(P => { S.remove(P.group); jeter(P.body); }); S.traverse(o => { if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach(m => { if (m.map && !isShared(m.map)) m.map.dispose(); if (m.emissiveMap) m.emissiveMap.dispose(); m.dispose(); }); });
     root.classList.remove('bars', 'k', 'w'); document.body.classList.remove('cine-on'); await wait(60); root.classList.remove('dark'); await wait(460);
     root.className = ''; playing = false; skip = null;
   }
