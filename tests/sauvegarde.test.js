@@ -60,3 +60,9 @@ test('l’arbre du compte ne montre que ce qui est rempli', () => {
   assert.deepEqual(a.map(e => e.id), ['racines', 'branches-basses', 'canopee', 'sommet']);
   assert.equal(a[0].detail, 'Classe : Troisième'); assert.equal(a[2].citation, 'J’aime le pain'); assert.equal(a[3].detail, 'Première date : 12 janvier 2027');
 });
+
+test('réglage posé par la page : seulement un chemin du même site', () => {
+  const loc = { protocol:'https:', pathname:'/demo', hostname:'exemple.fr', search:'' };
+  assert.equal(adresseApi(loc, '/api'), '/api');
+  for (const x of ['//ailleurs.fr', 'https://ailleurs.fr/api', '/\\ailleurs.fr', '/../x', '', undefined, {}]) assert.equal(adresseApi(loc, x), null);
+});

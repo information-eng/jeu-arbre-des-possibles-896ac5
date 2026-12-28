@@ -6,6 +6,7 @@ import { ACCUEIL } from '../data/application.js';
 import { insecables } from './texte.js';
 import { bouquet, VERTS, DORES } from './feuillage.js';
 
+const virgules = s => String(s).replace(/ — /g, ', '); // les textes des cartes, comme à l'écran du jeu
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
@@ -21,7 +22,7 @@ function restes(b){
   if (b.metiersOui.length) blocs.push(`<section><h3>Les métiers qui m’ont parlé</h3>${metiers(b.metiersOui)}</section>`);
   if (b.metiersPeutEtre.length) blocs.push(`<section><h3>Peut-être, à creuser</h3>${metiers(b.metiersPeutEtre)}</section>`);
   if (b.notes.length) blocs.push(`<section><h3>Ce que j’ai écrit</h3><dl>${b.notes.map(n => `<div><dt>${esc(n.sujet)}</dt><dd>${esc(n.note)}</dd></div>`).join('')}</dl></section>`);
-  if (b.retenir.length) blocs.push(`<section><h3>À retenir des quiz</h3><p class="bi-detail">${pluriel(b.quiz.bons, 'bonne réponse').replace(/bonne réponses/, 'bonnes réponses')} sur ${b.quiz.total}. Voici le reste.</p><dl>${b.retenir.map(r => `<div><dt>${esc(r.question)}</dt><dd>${esc(r.reponse)}</dd></div>`).join('')}</dl></section>`);
+  if (b.retenir.length) blocs.push(`<section><h3>À retenir des quiz</h3><p class="bi-detail">${pluriel(b.quiz.bons, 'bonne réponse').replace(/bonne réponses/, 'bonnes réponses')} sur ${b.quiz.total}. Voici le reste.</p><dl>${b.retenir.map(r => `<div><dt>${esc(virgules(r.question))}</dt><dd>${esc(virgules(r.reponse))}</dd></div>`).join('')}</dl></section>`);
   return blocs.length ? `<div class="bi-restes">${blocs.join('')}</div>` : '';
 }
 

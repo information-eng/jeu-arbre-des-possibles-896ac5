@@ -9,7 +9,9 @@ const AVIS = ['oui', 'peut-etre', 'non'];
 
 // Le jeu n'utilise le compte que servi à l'adresse /jeu de l'application. « ?api= » sert aux essais sur un ordinateur de
 // développement, et seulement là : sinon un lien piégé pourrait envoyer les notes d'un jeune ailleurs.
-export function adresseApi(loc){
+// reglage : window.JEU_API, posé par la page qui embarque le jeu. Un chemin du même site, jamais une adresse complète, pour la même raison.
+export function adresseApi(loc, reglage){
+  if (typeof reglage === 'string' && /^\/[\w-]+(\/[\w-]+)*$/.test(reglage)) return reglage;
   const demande = new URLSearchParams(loc.search).get('api');
   if (demande && LOCAL.test(loc.hostname)){ try { const u = new URL(demande); if (LOCAL.test(u.hostname)) return u.origin; } catch { /* adresse illisible : ignorée */ } }
   return /^https?:$/.test(loc.protocol) && /^\/jeu(\/|$)/.test(loc.pathname) ? '/api' : null;

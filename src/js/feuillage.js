@@ -2,9 +2,9 @@
 const PHI = (1 + Math.sqrt(5)) / 2;
 const SOMMETS = [[-1,PHI,0],[1,PHI,0],[-1,-PHI,0],[1,-PHI,0],[0,-1,PHI],[0,1,PHI],[0,-1,-PHI],[0,1,-PHI],[PHI,0,-1],[PHI,0,1],[-PHI,0,-1],[-PHI,0,1]];
 const FACES = [[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
-// de l'ombre à la lumière : les tons de l'accueil (design.md), sans les deux verts les plus sombres, invisibles sur le fond vert nuit
+// de l'ombre à la lumière : les tons de l'accueil (design.md)
 export const VERTS = ['#186649', '#2a7d4f', '#45924c', '#66a64e', '#8abb56', '#b3d168', '#dbe88c'];
-export const DORES = ['#a85c0b', '#bd7410', '#d28f1b', '#e4aa2d', '#f4c542', '#f7d264', '#fadf86', '#fde9a4', '#fff1bd'];
+export const DORES = ['#9a4c08', '#b8600f', '#d5761c', '#e8842a', '#f38f30', '#f6a453', '#f9ba79', '#fccf9e', '#fde3c8'];
 
 const unit = v => { const n = Math.hypot(...v); return v.map(c => c / n); };
 const milieu = (a, b) => unit([(a[0]+b[0])/2, (a[1]+b[1])/2, (a[2]+b[2])/2]);

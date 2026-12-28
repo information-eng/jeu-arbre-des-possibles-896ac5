@@ -34,6 +34,8 @@ npm test        # vérifie les règles, les cartes, le bilan et la sauvegarde
 
 Dans l'application, l'invitation à contacter Arbre de Vie n'apparaît que si le compte rend `invitationArbreDeVie: true`. Hors de l'application, elle apparaît toujours.
 
+Pour embarquer le jeu dans une autre page, poser avant son script `window.JEU_API = "/api"` (un chemin du même site) et, pour Duorizon, `window.JEU_APP = "duorizon"` : les portes mènent alors aux écrans de Duorizon (`src/data/application.js`).
+
 Les parties à plusieurs ne sont jamais enregistrées.
 
 Pour essayer avec une API locale : `http://localhost:…/?api=http://localhost:4000`. Cette option est ignorée partout ailleurs que sur `localhost`, pour qu'un lien piégé ne puisse pas envoyer les réponses d'un jeune sur un autre site.

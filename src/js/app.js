@@ -208,7 +208,7 @@ function tick(dt){
   if (renderOverride){ try { renderOverride(dt); } catch (e){ console.error('cinématique', e); renderOverride = null; } } else renderer.render(scene, camera);
 }
 
-await document.fonts.load("900 40px 'Noto Serif KR'"); await document.fonts.load("700 20px 'Noto Sans KR'"); await document.fonts.load('700 20px Rubik');
+await document.fonts.load("900 40px 'Noto Serif KR'"); await document.fonts.load("700 20px 'Noto Sans KR'"); await document.fonts.load("400 20px 'Noto Sans KR'");
 // style du monde : ?style=cubique dans l'adresse ; le bouton « Style » recharge la page dans l'autre style
 const params = new URLSearchParams(location.search), STYLE = params.get('style') === 'cubique' ? 'cubique' : 'organique';
 { const autre = STYLE === 'cubique' ? 'organique' : 'cubique'; params.set('style', autre); $('#btn-style').href = '?' + params; $('#btn-style small').textContent = STYLE === 'cubique' ? 'Cubique → Organique' : 'Organique → Cubique'; }

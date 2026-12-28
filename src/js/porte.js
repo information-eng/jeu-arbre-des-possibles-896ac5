@@ -82,7 +82,7 @@ export function creerPorte({ stage, reduced, inviter = () => true }){
     };
     if (!E.invitation) return partir();
     corps.innerHTML = insecables(`<div class="po-corps po-gagne"><p class="po-etage"><i style="background:${suivant.couleur}"></i>Étage suivant : ${suivant.nom}</p><h2 tabindex="-1">La porte s’ouvre.</h2>
-      <p class="po-texte">${garde}</p>${inviter() ? `<p class="po-invite">${E.invitation} <span>Arbre de Vie le propose. Tu pourras le montrer à tes parents à la fin.</span></p>` : ''}</div>
+      <p class="po-texte">${garde}</p>${inviter() ? `<p class="po-invite">${ECRANS[E.id].invitation || E.invitation} <span>Arbre de Vie le propose. Tu pourras le montrer à tes parents à la fin.</span></p>` : ''}</div>
       <div class="po-pied"><button type="button" class="po-suite">Monter d’un étage</button></div>`);
     corps.querySelector('h2').focus({ preventScroll:true }); corps.querySelector('.po-suite').onclick = e => { e.currentTarget.disabled = true; partir(); };
   }

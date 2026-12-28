@@ -1,10 +1,10 @@
-// « Ton arbre » pendant la partie : six feuillages en haut de l'écran. Pâle à venir, doré pour l'étage en cours, vert et chargé de fruits une fois la porte ouverte.
+// « Ton arbre » pendant la partie : six feuillages en haut de l'écran. Pâle à venir, orange pour l'étage en cours, vert et chargé de fruits une fois la porte ouverte.
 import { animate } from 'motion/mini';
 import { ETAGES } from '../data/etages.js';
 import { bouquet, VERTS, DORES } from './feuillage.js';
 
-const PALES = ['#3f6a5b', '#4a7666', '#558170', '#608c7a', '#6b9785'];
-const FRUITS = '<g fill="#f4c542"><circle cx="34" cy="60" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="88" cy="66" r="7"/></g>';
+const PALES = ['#cfc4b6', '#d9cfc2', '#e2d9ce', '#eae3da', '#f1ece5'];
+const FRUITS = '<g fill="#f38f30"><circle cx="34" cy="60" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="88" cy="66" r="7"/></g>';
 
 export function creerRuban({ hud, aller }){
   const nav = document.createElement('nav'); nav.id = 'ruban'; nav.setAttribute('aria-label', 'Ton arbre, étage par étage'); hud.prepend(nav);

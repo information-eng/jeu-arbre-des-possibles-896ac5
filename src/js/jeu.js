@@ -32,7 +32,7 @@ function start(){
   const stageEl = document.getElementById('stage'), // dans l'application, le compte dit si le jeune est suivi par Arbre de Vie ; sans réponse de sa part, pas d'invitation
     inviter = () => !base || !!partie?.invitation, porte = creerPorte({ stage:stageEl, reduced, inviter }), ecranBilan = creerEcranBilan({ stage:stageEl, reduced, inviter });
   // dans l'application Educ'Orizon : la partie en solo est reprise et enregistrée ; ailleurs, compte vaut null
-  const base = adresseApi(location); let compte = null, partie = null, avis = '';
+  const base = adresseApi(location, window.JEU_API); let compte = null, partie = null, avis = '';
   const enregistre = () => G.solo && compte;
   const etatCompte = e => toast(e === 'enregistre' ? 'Ta partie est de nouveau enregistrée.' : e === 'attente' ? 'Connexion perdue. Ta partie sera enregistrée à son retour.' : 'Tu n’es plus connecté à ton compte. La suite n’est pas enregistrée.', 5000);
   const portesMonde = creerPortesMonde({ scene, W, TA, tileR, reduced }), ruban = creerRuban({ hud:document.getElementById('game-hud'), aller:A.goBiome });

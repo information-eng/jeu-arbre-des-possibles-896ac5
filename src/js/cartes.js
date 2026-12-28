@@ -20,27 +20,27 @@ function rr(x, X, Y, W, H, r){ x.beginPath(); x.roundRect(X, Y, W, H, r); }
 function frontTex(card, meta, bc){
   const c = document.createElement('canvas'); c.width = 600; c.height = 840; const x = c.getContext('2d');
   x.fillStyle = '#ffffff'; rr(x,0,0,600,840,44); x.fill();
-  x.fillStyle = '#0f3d30'; x.beginPath(); x.roundRect(0,0,600,232,[44,44,0,0]); x.fill();
-  x.fillStyle = '#ffffff'; x.font = "700 20px Rubik, sans-serif"; 
+  x.fillStyle = '#f38f30'; x.beginPath(); x.roundRect(0,0,600,232,[44,44,0,0]); x.fill();
+  x.fillStyle = '#1a1a1a'; x.font = "700 20px 'Noto Sans KR', sans-serif"; 
   x.textAlign = 'right'; x.fillText('N°' + String(card.num).padStart(2,'0'), 544, 74); x.textAlign = 'left';
-  x.font = "900 76px Rubik, sans-serif"; x.fillText(meta.name, 52, 160);
-  x.font = "700 20px Rubik, sans-serif"; x.fillText(('Zone ' + card.zone + ' · ' + ZONES[card.zone]).toUpperCase(), 56, 206);
-  x.fillStyle = '#1A1A1A'; x.font = "700 34px Rubik, sans-serif";
+  x.font = "900 76px 'Noto Serif KR', serif"; x.fillText(meta.name, 52, 160);
+  x.font = "700 20px 'Noto Sans KR', sans-serif"; x.fillText(('Zone ' + card.zone + ' · ' + ZONES[card.zone]).toUpperCase(), 56, 206);
+  x.fillStyle = '#1A1A1A'; x.font = "700 34px 'Noto Sans KR', sans-serif";
   const main = card.body || card.quote || card.identity || ''; let y = 300; wrap(x, main, 490).slice(0,5).forEach(l => { x.fillText(l, 56, y); y += 46; });
-  x.font = "400 26px Rubik, sans-serif"; x.fillStyle = '#4A4A4A';
+  x.font = "400 26px 'Noto Sans KR', sans-serif"; x.fillStyle = '#4A4A4A';
   const sub = card.qcm ? '' : (card.consigne || card.job || ''); wrap(x, sub, 490).slice(0,4).forEach(l => { y += 6; x.fillText(l, 56, y); y += 34; });
-  if (card.qcm) card.qcm.forEach((o,j) => { y += 14; x.fillStyle = '#e6f0e9'; rr(x,52,y-6,496,64,14); x.fill(); x.fillStyle = '#1A1A1A'; x.font = "700 24px Rubik, sans-serif"; x.fillText('ABC'[j] + '  ' + wrap(x, o, 430)[0], 72, y+34); y += 64; });
-  if (card.vf){ y += 20; ['VRAI','FAUX'].forEach((t,j) => { x.fillStyle = '#e6f0e9'; rr(x,52+j*256,y,240,70,14); x.fill(); x.fillStyle = '#1A1A1A'; x.font = "900 30px Rubik, sans-serif"; x.textAlign = 'center'; x.fillText(t, 172+j*256, y+46); x.textAlign = 'left'; }); }
+  if (card.qcm) card.qcm.forEach((o,j) => { y += 14; x.fillStyle = '#fde3c8'; rr(x,52,y-6,496,64,14); x.fill(); x.fillStyle = '#1A1A1A'; x.font = "700 24px 'Noto Sans KR', sans-serif"; x.fillText('ABC'[j] + '  ' + wrap(x, o, 430)[0], 72, y+34); y += 64; });
+  if (card.vf){ y += 20; ['VRAI','FAUX'].forEach((t,j) => { x.fillStyle = '#fde3c8'; rr(x,52+j*256,y,240,70,14); x.fill(); x.fillStyle = '#1A1A1A'; x.font = "900 30px 'Noto Sans KR', sans-serif"; x.textAlign = 'center'; x.fillText(t, 172+j*256, y+46); x.textAlign = 'left'; }); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 function backTex(bc){
   const c = document.createElement('canvas'); c.width = 600; c.height = 840; const x = c.getContext('2d');
-  x.fillStyle = '#0f3d30'; rr(x,0,0,600,840,44); x.fill();
-  x.strokeStyle = 'rgba(247,244,236,.35)'; x.lineWidth = 3; for (let k=0;k<9;k++){ x.beginPath(); x.arc(300, 420, 40 + k*38, 0, Math.PI*2); x.stroke(); }
-  x.fillStyle = '#f4c542'; x.beginPath(); x.arc(300, 380, 70, 0, Math.PI*2); x.fill(); x.fillStyle = '#007052'; x.fillRect(290, 400, 20, 90);
+  x.fillStyle = '#f38f30'; rr(x,0,0,600,840,44); x.fill();
+  x.strokeStyle = 'rgba(26,26,26,.18)'; x.lineWidth = 3; for (let k=0;k<9;k++){ x.beginPath(); x.arc(300, 420, 40 + k*38, 0, Math.PI*2); x.stroke(); }
+  x.fillStyle = '#fff5a9'; x.beginPath(); x.arc(300, 380, 70, 0, Math.PI*2); x.fill(); x.fillStyle = '#007052'; x.fillRect(290, 400, 20, 90);
   [[-60,-10,52],[60,-10,52],[0,-70,56],[-35,40,44],[35,40,44]].forEach(([dx,dy,r]) => { x.beginPath(); x.arc(300+dx, 380+dy, r*.7, 0, Math.PI*2); x.fill(); });
-  x.fillStyle = '#F7F4EC'; x.textAlign = 'center'; x.font = "900 44px Rubik, sans-serif"; x.fillText("L'Arbre des Possibles", 300, 640);
-  x.font = "700 20px Rubik, sans-serif"; x.fillText('ARBRE DE VIE', 300, 684);
+  x.fillStyle = '#1a1a1a'; x.textAlign = 'center'; x.font = "900 44px 'Noto Serif KR', serif"; x.fillText("L'Arbre des Possibles", 300, 640);
+  x.font = "700 20px 'Noto Sans KR', sans-serif"; x.fillText('ARBRE DE VIE', 300, 684);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const HOLO_V = `varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vec4 mv = modelViewMatrix*vec4(position,1.); vV = normalize(-mv.xyz); vN = normalize(normalMatrix*normal); gl_Position = projectionMatrix*mv; }`;

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PAR_ETAGE } from './regles.js';
 
-const BOIS = ['#4c2f1e', '#5b3a26', '#7d5133'], PALE = ['#8fae98', '#a4c0aa', '#b9d0bd'], VIFS = ['#2f7a45', '#4a9a4e', '#6cb45a'], OR = '#f4c542', NUIT = '#0f3d30';
+const BOIS = ['#4c2f1e', '#5b3a26', '#7d5133'], PALE = ['#8fae98', '#a4c0aa', '#b9d0bd'], VIFS = ['#2f7a45', '#4a9a4e', '#6cb45a'], SOLEIL = '#fff5a9', ORANGE = '#f38f30';
 const teinter = (geo, couleur) => { const g = geo.index ? geo.toNonIndexed() : geo, n = g.attributes.position.count, c = new THREE.Color(couleur), a = new Float32Array(n*3); for (let i=0;i<n;i++) a.set([c.r, c.g, c.b], i*3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); g.computeVertexNormals(); return g; };
 const a = (geo, x, y, z, rx=0, ry=0, rz=0) => geo.rotateX(rx).rotateY(ry).rotateZ(rz).translate(x, y, z);
 const L = 1.05, H = 2.3; // largeur d'un battant, hauteur
@@ -19,18 +19,18 @@ function feuilles(teintes){
   B.forEach(([z, y, r], k) => p.push(teinter(a(new THREE.IcosahedronGeometry(r, 1), 0, H + y, z, k, k*2), teintes[k % 3])));
   return mergeGeometries(p);
 }
-function fruits(){ return mergeGeometries([[.52,1.1,.2],[.42,.7,-.75],[.44,.55,.85],[.3,.2,1.4],[.3,.25,-1.3],[-.5,1,-.2],[-.42,.6,.8]].map(([x, y, z]) => teinter(new THREE.IcosahedronGeometry(.13, 1).translate(x, H + y, z), OR))); }
-// un battant : panneau vert nuit, bordure et barres de bois, demi-soleil doré côté serrure
+function fruits(){ return mergeGeometries([[.52,1.1,.2],[.42,.7,-.75],[.44,.55,.85],[.3,.2,1.4],[.3,.25,-1.3],[-.5,1,-.2],[-.42,.6,.8]].map(([x, y, z]) => teinter(new THREE.IcosahedronGeometry(.13, 1).translate(x, H + y, z), ORANGE))); }
+// un battant : panneau orange, bordure et barres de bois, demi-soleil pâle côté serrure
 function battant(s){
-  const p = [teinter(new THREE.BoxGeometry(.1, H, L).translate(0, H/2, s*L/2), NUIT)];
+  const p = [teinter(new THREE.BoxGeometry(.1, H, L).translate(0, H/2, s*L/2), ORANGE)];
   for (const y of [.12, H - .12]) p.push(teinter(new THREE.BoxGeometry(.16, .16, L).translate(0, y, s*L/2), BOIS[2]));
   for (const z of [.08, L - .08]) p.push(teinter(new THREE.BoxGeometry(.16, H, .14).translate(0, H/2, s*z), BOIS[2]));
-  p.push(teinter(new THREE.CylinderGeometry(.42, .42, .15, 10, 1, false, 0, Math.PI).rotateZ(Math.PI/2).rotateX(s > 0 ? -Math.PI/2 : Math.PI/2).translate(0, H*.55, s*(L - .15)), OR));
+  p.push(teinter(new THREE.CylinderGeometry(.42, .42, .15, 10, 1, false, 0, Math.PI).rotateZ(Math.PI/2).rotateX(s > 0 ? -Math.PI/2 : Math.PI/2).translate(0, H*.55, s*(L - .15)), SOLEIL));
   return mergeGeometries(p);
 }
 
 export function creerPortesMonde({ scene, W, TA, tileR, reduced }){
-  const mat = new THREE.MeshStandardMaterial({ vertexColors:true, flatShading:true, roughness:.8 }), matOr = new THREE.MeshStandardMaterial({ vertexColors:true, flatShading:true, roughness:.4, emissive:OR, emissiveIntensity:.35 });
+  const mat = new THREE.MeshStandardMaterial({ vertexColors:true, flatShading:true, roughness:.8 }), matOr = new THREE.MeshStandardMaterial({ vertexColors:true, flatShading:true, roughness:.4, emissive:ORANGE, emissiveIntensity:.35 });
   const g = { cadre:cadre(), pale:feuilles(PALE), vif:feuilles(VIFS), fruits:fruits(), gauche:battant(1), droite:battant(-1) };
   const mesh = (geo, parent, m = mat) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
   const racine = new THREE.Group(); racine.visible = false; scene.add(racine);
