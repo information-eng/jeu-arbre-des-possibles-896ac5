@@ -1,0 +1,14 @@
+{
+  "name": "arbre-des-possibles",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "motion": "^15.0.3",
+    "three": "^0.184.0"
+  }
+}
