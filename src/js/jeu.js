@@ -55,7 +55,7 @@ function start(){
   const drive = (pos, tgt, k=2) => { A.cancelCam(); camMode = 'drive'; camGoal.pos.copy(pos); camGoal.tgt.copy(tgt); camGoal.k = k; controls.enabled = false; };
   const release = () => { camMode = null; controls.enabled = true; };
   function viewLocker(){ const c = lockerPos(G.edit, G.players.length);
-    camera.aspect < 1 ? A.decaler(0, .27) : A.decaler(.2, 0);
+    camera.aspect < 1 ? A.decaler(0, setup.offsetHeight/innerHeight*.45) : A.decaler(.2, 0);
     A.flyTo(v3(Math.cos(.04)*18.3, c.y + 1.9, Math.sin(.04)*18.3), v3(c.x, c.y + .75, c.z), 1.4); }
   function viewPawn(p, dur=1.6){ const i = p.pos, a = TA(i) + .32, r = tileR(i) + 11, pp = p.pawn.group.position; A.flyTo(v3(Math.cos(a)*r, pp.y + 5.5, Math.sin(a)*r), pp.clone().add(v3(0,.6,0)), dur); }
 
@@ -106,6 +106,7 @@ function start(){
       ${G.onglet === 'couleur' ? `<div class="su-colors">${COLORS.map(c => `<button class="su-col${c.id===p.colorId?' on':''}" aria-pressed="${c.id===p.colorId}" data-f="colorId" data-v="${c.id}" style="background:${c.hex}" aria-label="${c.name}"></button>`).join('')}</div>`
         : (([f, l]) => `${f === 'avatar' ? `<div class="su-version" role="group" aria-label="Version du personnage">${[['Masculin', false],['Féminin', true]].map(([n, v]) => `<button type="button" class="su-opt" aria-pressed="${v === fem}" data-f="avatar" data-v="${avatarDe(p.avatar, v)}">${n}</button>`).join('')}</div>` : ''}<div class="su-grid">${l.map(a => `<button class="su-opt" aria-pressed="${a.id===p[f]}" data-f="${f}" data-v="${a.id}">${a.name}</button>`).join('')}</div>`)({ avatar:['avatar', AVATARS.map(a => ({ id:avatarDe(a.id, fem), name:fem && a.nomF || a.name }))], accessoire:['accessory', ACCESSORIES], familier:['pet', PETS] }[G.onglet])}
       </div><div class="su-foot">${G.players.length > 2 ? `<button class="su-del" id="su-del">Retirer ${esc(p.name)}</button>` : '<span></span>'}<button class="su-go" id="su-go">Entrer dans l’arbre</button></div>`;
+    const rangee = setup.querySelector('.su-tabs'), actif = rangee.querySelector('.on'); if (actif) rangee.scrollLeft = actif.offsetLeft - rangee.offsetLeft - 60; // le joueur en cours reste visible
     setup.querySelectorAll('.su-tab[data-k]').forEach(b => b.onclick = () => { G.edit = +b.dataset.k; renderSetup(); viewLocker(); });
     setup.querySelector('.su-retour').onclick = ouverture;
     setup.querySelectorAll('[data-onglet]').forEach(b => b.onclick = () => { G.onglet = b.dataset.onglet; renderSetup(); setup.querySelector(`[data-onglet="${G.onglet}"]`).focus(); });

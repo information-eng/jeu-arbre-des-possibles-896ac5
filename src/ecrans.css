@@ -139,7 +139,7 @@ a.po-suite{display:flex;align-items:center;justify-content:center;padding:0 24px
 .ou-choix button,#setup .su-go,#stage #btn-roll{font-size:17px;font-weight:700;min-height:56px;border-radius:14px;border:0;padding:0 24px;cursor:pointer;background:var(--orange);color:var(--encre);box-shadow:none}
 #stage #setup.ouvre{background:rgb(243 143 48/.99)}#setup.ouvre :is(p,small){color:#3d2200}.ou-choix .ou-seul{background:var(--encre);color:#fff}.ou-choix .ou-groupe{background:none;border:2px solid var(--encre)}
 .ou-groupe small{font-size:14px;font-weight:400;color:var(--doux);margin-left:8px}
-.su-body{gap:20px;padding:4px}
+.su-body{gap:20px;padding:4px;flex-shrink:1;background:linear-gradient(#fff 40%,#fff0) 0 0/100% 40px local no-repeat,linear-gradient(#fff0,#fff 60%) 0 100%/100% 40px local no-repeat,linear-gradient(#1a1a1a2e,#1a1a1a00) 0 0/100% 12px scroll no-repeat,linear-gradient(#1a1a1a00,#1a1a1a2e) 0 100%/100% 12px scroll no-repeat} /* une ombre signale ce qui reste à faire défiler */
 #setup .su-head{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center}
 #setup h2{font-size:30px;line-height:34px;font-weight:700;margin:0}
 .su-retour{background:none;border:0;color:var(--encre);font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:48px;cursor:pointer}
@@ -246,6 +246,13 @@ sup{font-size:.75em;line-height:0;vertical-align:.35em}
   /* bandes pleine largeur : l'arbre en haut, l'action en bas */
   #biome-card,body.in-game #btn-q,body.in-game #btn-cine,body.in-game #btn-motion{display:none!important}
   #stage #setup{left:0;right:0;width:auto;min-width:0;top:auto;bottom:0;padding:24px 20px max(20px,env(safe-area-inset-bottom));max-height:62dvh}
+  /* création du personnage : tout tient sans défiler dès 360 × 640 */
+  #stage #setup:not(.ouvre){padding:10px 20px max(12px,env(safe-area-inset-bottom));max-height:77dvh;gap:8px}
+  .su-body{gap:8px;padding:2px}#setup h2{font-size:26px}
+  .su-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:3px 20px}.su-tab,.su-tabs{flex:none}
+  .su-lbl{flex-direction:row;align-items:center;gap:12px}.su-lbl input{flex:1;min-width:0;min-height:48px;font-size:18px}
+  .su-onglets{flex-wrap:nowrap;justify-content:space-between;gap:8px}.su-onglets button{font-size:15px}
+  .su-opt{min-height:48px;font-size:14px}.su-foot{padding-top:4px}#setup .su-go{min-height:52px;white-space:nowrap;padding:0 12px;font-size:16px}.su-del{padding-right:8px}
   #setup.ouvre{padding-top:28px}
   #stage #game-hud{grid-template-columns:1fr;padding:max(6px,env(safe-area-inset-top)) 12px 8px;row-gap:4px}
   #ruban{justify-content:space-between;gap:0}#ruban button{width:16%;max-width:62px;height:52px}
@@ -258,6 +265,9 @@ sup{font-size:.75em;line-height:0;vertical-align:.35em}
 }
 @media (max-width:950px) and (max-height:500px){
   #stage #setup{left:auto;width:48vw;top:0;max-height:none;padding:12px 20px}#setup h1{font-size:32px}.ou-corps p{margin-top:8px}.ou-choix{margin-top:4px}
+  #stage #setup:not(.ouvre){max-height:none;padding:6px 20px;gap:4px}.su-body{gap:4px}.su-foot{padding-top:0}.su-version+.su-grid{margin-top:0}.su-version,.su-grid{gap:4px}
+  /* « Retour » passe sur la ligne du prénom, le titre reste lu par les lecteurs d'écran */
+  #setup .su-head{margin-bottom:-52px;flex-direction:row}.su-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.su-retour{margin-left:auto;position:relative}.su-tabs[hidden]+.su-lbl{padding-right:64px}.su-tabs:not([hidden]){margin-right:64px}
   #stage #game-hud{right:auto;width:52vw;row-gap:0}#stage #turn{left:auto;width:44vw;padding:14px 16px}body.in-game #stage #controls{top:0}
 }
 @media (max-height:500px){
