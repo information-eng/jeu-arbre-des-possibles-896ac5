@@ -4,10 +4,11 @@ import { UNIVERS, ETAGES } from '../data/etages.js';
 import { borner, etageDe, estPorte } from './regles.js';
 import { creerPorte } from './porte.js';
 import { creerPortesMonde } from './portes-monde.js';
+import { montrerBut } from './but.js';
 import { creerRuban } from './ruban.js';
 import { creerEcranBilan } from './ecran-bilan.js';
 import { adresseApi, creerSauvegarde, restaurer, lireArbre } from './sauvegarde.js';
-import { ACCUEIL } from '../data/application.js';
+import { ACCUEIL, MISSIONS_JOUEES } from '../data/application.js';
 // L'Arbre-Monde — étape 2 : mise en place des joueurs, tour de jeu, dé, déplacement cinématique
 import { TILES, TS, TY, TA, tileR, BIOMES } from './monde-scene.js';
 import { groundH } from './monde-paysage.js';
@@ -127,6 +128,7 @@ function start(){
     if (G.solo && partie?.etat) Object.assign(G.players[0], partie.etat);
     if (G.solo && partie){ G.players[0].portes = partie.portes; G.players[0].journal = partie.journal; G.players[0].notes = partie.notes; }
     const depart = G.players[0].pos;
+    if (G.solo && !partie?.etat){ setup.classList.remove('show'); await montrerBut({ stage:stageEl }); }
     setup.classList.remove('show'); document.body.classList.remove('setup-on'); document.body.classList.add('in-game'); document.body.classList.toggle('solo', G.solo); G.phase = 'entering'; controls.autoRotate = false; A.decaler(0, 0); portesMonde.montrer(G.solo); portesMonde.regler(G.players[0].portes);
     G.players.forEach(p => p.pawn.setActive(false));
     // saut en parachute : les pions disparaissent de la clairière et tombent du ciel sur le Départ
@@ -137,7 +139,7 @@ function start(){
     await Promise.all(G.players.map((p,k) => new Promise(res => setTimeout(async () => { p.onBoard = true; p.pos = depart;
       await p.pawn.parachute(slotPos(depart, k, n), 3.2, reduced.on); if (p.pawn.pet){ p.pawn.pet.visible = true; p.pawn.pet.position.copy(p.pawn.group.position); fx.puff(p.pawn.pet.position, 4); } res(); }, reduced.on ? k*150 : k*450))));
     await sleep(600);
-    hud.classList.add('show'); renderChips(); G.cur = 0; prog.render(G.players[0]); prog.show(true); await sleep(300);
+    hud.classList.add('show'); renderChips(); G.cur = 0; prog.render(G.players[0]); prog.show(!G.solo); await sleep(300);
     // partie reprise devant une porte encore fermée : on revient d'abord à la porte
     if (G.solo && estPorte(depart) && !G.players[0].portes.has(etageDe(depart))) land(G.players[0], true); else beginTurn();
   }
@@ -145,7 +147,8 @@ function start(){
     const p = G.players[G.cur]; G.phase = 'turn'; release(); toastEl.classList.remove('show');
     G.players.forEach((q,k) => q.pawn.setActive(k === G.cur)); renderChips();
     $('#turn-dot').style.background = p.pawn.color; $('#turn-name').textContent = p.name; $('#turn-hint').textContent = `Case ${p.pos+1} · ${BIOMES[Math.floor(p.pos/8)].name}`;
-    if (G.solo){ const but = borner(p.pos, LAST, p.portes), reste = but - p.pos, e = etageDe(but); $('#turn small').textContent = `Étage ${e+1} sur 6`; $('#turn-name').textContent = ETAGES[e].nom; $('#turn-hint').textContent = reste > 1 ? `Porte dans ${reste} cases` : 'Porte à la prochaine case'; }
+    if (G.solo){ const but = borner(p.pos, LAST, p.portes), reste = but - p.pos, e = etageDe(but); $('#turn small').textContent = `Étage ${e+1} sur 6`; $('#turn-name').textContent = ETAGES[e].nom; $('#turn-hint').textContent = `Porte dans ${reste} case${reste > 1 ? 's' : ''}`;
+      const c = p.pos % 8; $('#pas').innerHTML = [...Array(8)].map((_, i) => `<i class="${i === 7 ? 'porte' : ''}${e === etageDe(p.pos) && i <= c ? ' fait' : ''}${e === etageDe(p.pos) && i === c ? ' ici' : ''}"></i>`).join(''); }
     ruban.montrer(G.solo ? p.portes : null, etageDe(p.pos)); turnBox.style.setProperty('--fait', G.solo ? (p.portes.has(etageDe(p.pos)) ? 0 : (p.pos % 8 + 1)/8) : (p.pos + 1)/48);
     turnBox.classList.add('show'); $('#btn-roll').disabled = false; viewPawn(p); prog.render(p); prog.setSpendable(true);
   }
@@ -192,7 +195,11 @@ function start(){
   async function land(p, fromCard=false){
     G.phase = 'landed'; const t = TILES[p.pos], etage = etageDe(p.pos), devantPorte = G.solo && estPorte(p.pos) && !p.portes.has(etage);
     if (devantPorte){ G.phase = 'porte'; release(); await vuePorte(p, etage);
-      if (enregistre()){ await compte.progression(p); await porte.mission(etage, () => compte.porte(ETAGES[etage].id)); }
+      if (enregistre()){ await compte.progression(p); const id = ETAGES[etage].id, ouvrir = () => compte.porte(id);
+        // la mission se joue à la porte ; si elle est déjà faite, ou si le compte ne répond pas, la porte le dit
+        const m = MISSIONS_JOUEES ? await compte.mission(id).catch(() => null) : null;
+        if (m) await porte.ouvrir(etage, {}, m, async rep => { await compte.accomplir(id, rep); return !!(await ouvrir()).find(x => x.etape === id)?.ouverteLe; });
+        else await porte.mission(etage, ouvrir); }
       else p.reponses[ETAGES[etage].id] = await porte.ouvrir(etage, p.reponses);
       p.portes.add(etage); portesMonde.ouvrir(etage); ruban.montrer(p.portes, etage, etage);
       p.pawn.emote('joie', 1.8); fx.burst(p.pawn.group.position.clone().add(v3(0,1,0)), '#FFD58A', 44); p.seeds += 2; prog.gain(p, 20); await sleep(1500); }
@@ -219,7 +226,7 @@ function start(){
   $('#btn-roll').onclick = () => roll();
   A.__debug = { G, move, sp, prog, cine, SECTORS };
   addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea,select')) return; if (e.code === 'Space' && G.phase === 'turn' && !prog.isOpen){ e.preventDefault(); roll(); }
-    if (e.code === 'KeyT' && G.players[G.cur] && document.body.classList.contains('in-game') && !document.body.classList.contains('card-open')){ if (prog.isOpen) prog.close(); else prog.open(G.players[G.cur], G.phase === 'turn'); } });
+    if (e.code === 'KeyT' && !G.solo && G.players[G.cur] && document.body.classList.contains('in-game') && !document.body.classList.contains('card-open')){ if (prog.isOpen) prog.close(); else prog.open(G.players[G.cur], G.phase === 'turn'); } });
 
   // ---------- boucle ----------
   A.onFrame((t, dt) => {

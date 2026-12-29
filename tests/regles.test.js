@@ -41,3 +41,6 @@ test('le bilan reprend les réponses, étage par étage', () => {
   assert.equal(b.metiersOui.length, 1); assert.equal(b.notes[0].note, 'Pourquoi pas'); assert.deepEqual(b.quiz, { bons:0, total:1 }); assert.equal(b.retenir[0].reponse, q.correction);
 });
 test('chaque étage a son écran dans l’application', () => assert.deepEqual(Object.keys(ECRANS), ETAGES.map(e => e.id)));
+test('en solo, la carte ne garde que la question : le bouton annonce le mouvement', () => {
+  for (const c of [...CARDS_DATA.elan, ...CARDS_DATA.piege]){ const q = consigne(c, true); assert.doesNotMatch(q, /^Recule|puis (avance|note|rejoue)/, c.type + ' ' + c.num); assert.match(q, /^\p{Lu}.*\.$/u, c.type + ' ' + c.num); }
+});

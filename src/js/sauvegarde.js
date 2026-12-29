@@ -51,6 +51,9 @@ export function creerSauvegarde({ base, envoyer = (...a) => fetch(...a), onEtat 
     charger:() => appel('/educ-orizon/jeu'),
     progression:p => poser('/educ-orizon/jeu/progression', etatDe(p)),
     reponse:(type, r, partage) => poser(`/educ-orizon/jeu/reponses/${type}/${r.card.num}`, reponseDe(type, r, partage)),
+    // Duorizon : la mission de la porte, à jouer dans le jeu. null : rien à jouer, la porte dit elle-même ce qui manque.
+    mission:id => appel('/educ-orizon/jeu/missions/' + id).then(m => m?.groupes ? m : null),
+    accomplir:(id, rep) => appel('/educ-orizon/jeu/missions/' + id, 'PUT', rep),
     async porte(id){ await synchroniser(); return appel('/educ-orizon/jeu/portes/' + id, 'POST'); }
   };
 }

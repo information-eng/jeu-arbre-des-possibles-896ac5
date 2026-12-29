@@ -34,7 +34,9 @@ npm test        # vérifie les règles, les cartes, le bilan et la sauvegarde
 
 Dans l'application, l'invitation à contacter Arbre de Vie n'apparaît que si le compte rend `invitationArbreDeVie: true`. Hors de l'application, elle apparaît toujours.
 
-Pour embarquer le jeu dans une autre page, poser avant son script `window.JEU_API = "/api"` (un chemin du même site) et, pour Duorizon, `window.JEU_APP = "duorizon"` : les portes mènent alors aux écrans de Duorizon (`src/data/application.js`).
+Pour embarquer le jeu dans une autre page, poser avant son script `window.JEU_API = "/api"` (un chemin du même site) et, pour Duorizon, `window.JEU_APP = "duorizon"` : les missions des portes se jouent alors dans le jeu (`MISSIONS_JOUEES`, `src/data/application.js`). La page hôte répond à `GET` et `PUT /educ-orizon/jeu/missions/:etape`.
+
+Seul, le jeu ne montre ni talents, ni niveaux, ni badges ; à plusieurs, ils restent. Les cartes gardent l'orange et l'encre : ne pas changer leurs couleurs.
 
 Les parties à plusieurs ne sont jamais enregistrées.
 

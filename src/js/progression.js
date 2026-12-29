@@ -122,7 +122,9 @@ function createProgression({ stage, onLevel, onBadge }){
   const points = p => level(p) - 1 - p.spent;
   const has = (p, b, k) => p.skills[b] >= k;
 
+  // seul, ni niveaux, ni talents, ni badges : le but est la porte suivante, rien ne doit en distraire
   function notify(md, kicker, title, sub){
+    if (cur?.solo) return;
     const el = document.createElement('div'); el.className = 'pg-note';
     el.innerHTML = `${md}<span><small>${kicker}</small><b>${title}</b>${sub ? `<i>${sub}</i>` : ''}</span>`;
     feed.appendChild(el); setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 500); }, 3600);

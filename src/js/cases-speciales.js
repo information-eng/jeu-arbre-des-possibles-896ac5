@@ -136,7 +136,8 @@ function createSpecials({ A, W, fx, stage, reduced }){
     const rk = rank === 1 ? '1<sup>er·ère</sup>' : rank + '<sup>e</sup>';
     root.querySelector('.fn-card').innerHTML = `<span class="fn-k">Le fruit doré${solo ? '' : ` · ${rk} arrivé·e`}</span><span class="fn-t">${solo ? 'Tu as' : esc(p.name) + ' a'} atteint le sommet&nbsp;!</span>
       <span class="fn-s">Des racines jusqu'à la cime, ton arbre des possibles a porté son fruit.</span>
-      <div class="fn-stats"><div><b>${p.xp}</b><span>XP</span></div><div><b>${p.seeds}</b><span>graine${p.seeds > 1 ? 's' : ''}</span></div><div><b>${p.notes.length}</b><span>idée${p.notes.length > 1 ? 's' : ''} notée${p.notes.length > 1 ? 's' : ''}</span></div></div>
+      <div class="fn-stats">${(solo ? [[6, 'portes ouvertes'], [p.journal.filter(j => j.avis === 'oui').length, 'métiers qui te parlent', 'métier qui te parle'], [p.notes.length, 'idées notées', 'idée notée']].filter(x => x[0]) : [[p.xp, 'XP'], [p.seeds, 'graines', 'graine'], [p.notes.length, 'idées notées', 'idée notée']])
+        .map(([n, plusieurs, un]) => `<div><b>${n}</b><span>${n > 1 ? plusieurs : un || plusieurs}</span></div>`).join('')}</div>
       <button class="fn-go">${solo ? 'Voir mon bilan' : 'Continuer'} <kbd>Entrée</kbd></button>`;
     root.classList.add('card');
     await new Promise(res => { const btn = root.querySelector('.fn-go'), done = () => { removeEventListener('keydown', key); res(); }, key = e => { if (e.key === 'Enter' || e.code === 'Space'){ e.preventDefault(); done(); } };

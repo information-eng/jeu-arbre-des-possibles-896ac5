@@ -19,6 +19,8 @@ const DUORIZON = {
   sommet:{ href:'/duorizon/annee', nom:'Ton année' }
 };
 export const ECRANS = globalThis.JEU_APP === 'duorizon' ? DUORIZON : EDUC_ORIZON;
+// Duorizon confie les missions des portes au jeu ; Educ'Orizon les garde dans ses écrans.
+export const MISSIONS_JOUEES = globalThis.JEU_APP === 'duorizon';
 export const ACCUEIL = '/';
 
 // packages/core/src/domain/educ-experiences.ts
